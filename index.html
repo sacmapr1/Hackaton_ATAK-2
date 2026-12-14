@@ -1818,10 +1818,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <label class="field">
           <span>Veri Kaynağı</span>
           <select id="source">
-            <option value="synthetic" selected>Otonom 1-dk Yıllık Model (525,600 adım)</option>
+            <option value="real" selected>Gerçek hava: NASA POWER (son 12 ay, saatlik)</option>
+            <option value="synthetic">Otonom 1-dk Yıllık Model (525,600 adım)</option>
             <option value="csv">CSV Yükle (ghi, dni, dhi, tamb, ws)</option>
           </select>
         </label>
+        <p class="note" id="sourceNote">Seçilen koordinat için son tam yılın gerçek saatlik güneş ışınımı, sıcaklığı ve rüzgârı NASA POWER üzerinden indirilir (anahtar gerekmez). Bağlantı yoksa otonom model kullanılır.</p>
 
         <label class="field" id="csvWrap" hidden>
           <span>Ölçüm Dosyası</span>
@@ -2050,11 +2052,35 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="stats" id="stats"></div>
       </section>
 
+      <!-- Own local model: the data it uses, no key needed -->
+      <section class="card" id="localDataCard">
+        <div class="card-head">
+          <h3>Kendi Yerel Zekâmız · Kullandığı Tüm Veriler</h3>
+          <span class="sub">API anahtarı yok · hesap yok · ücret yok · tüm hesap bu tarayıcıda</span>
+        </div>
+        <p class="note">Model anahtarı gerekmez. 8 zekâ modülü, fizik denklemleri ve aşağıdaki verilerle puan üretir. Ardından 2010-2035 hava, güneş ve panel verimi serisini kendisi kestirir.</p>
+        <div style="overflow-x:auto;">
+          <table class="proj-table" id="dataUsedTable"></table>
+        </div>
+      </section>
+
+      <!-- The eight trained models -->
+      <section class="card" id="modelsCard">
+        <div class="card-head">
+          <h3>Sekiz Küçük Eğitilmiş Model · 2 × 2 × 2 × 2</h3>
+          <span class="sub">her açılışta bu tarayıcıda veriden yeniden eğitilir · dış servis ve anahtar yok</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="proj-table" id="modelsTable"></table>
+        </div>
+        <p class="verdict" id="modelsVerdict">—</p>
+      </section>
+
       <!-- Mini Intelligence: 8 modules in 4 pairs -->
       <section class="card" id="miniBrainCard">
         <div class="card-head">
-          <h3>Sekiz Mini Zekâ Modülü · Dört Eşleşme</h3>
-          <span class="sub">hava (güneş, bulut) + yapılı çevre (gölge dahil) → ortalama skor</span>
+          <h3>Sekiz Zekâ Modülü · Dört Eşleşme</h3>
+          <span class="sub" id="brainSub">8 küçük eğitilmiş model · 2 × 2 × 2 × 2</span>
         </div>
         <div class="brain-summary" id="brainSummary"></div>
         <div class="brain-grid" id="brainGrid"></div>
@@ -2065,7 +2091,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <section class="card" id="forecastCard">
         <div class="card-head">
           <h3>2035'e Kadar Üretim ve Kâr/Zarar Projeksiyonu</h3>
-          <span class="sub">geçmiş veriye değil, mini zekâ ortalaması ile iklim ve piyasa eğilimine dayanır</span>
+          <span class="sub">iklim eğilimi 2010-2025 ölçümlerinden, üretim simülasyondan, fiyat eğilimi varsayımdan gelir</span>
         </div>
         <div id="chartForecast"></div>
         <div class="stats" id="forecastStats" style="margin-top:12px;"></div>
@@ -2073,6 +2099,33 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <table class="proj-table" id="forecastTable"></table>
         </div>
         <p class="verdict" id="forecastVerdict">—</p>
+      </section>
+
+      <!-- 2010-2035 climate, sun and panel efficiency series -->
+      <section class="card" id="climateCard">
+        <div class="card-head">
+          <h3>2010-2035 Hava, Güneş ve Panel Verimi</h3>
+          <span class="sub" id="climateSub">2010-2025 gerçek ölçüm · 2026-2035 yerel model tahmini</span>
+        </div>
+        <div id="chartClimate"></div>
+        <div class="stats" id="climateStats" style="margin-top:12px;"></div>
+        <div style="max-height:360px; overflow:auto; margin-top:12px;">
+          <table class="proj-table" id="climateTable"></table>
+        </div>
+        <p class="verdict" id="climateVerdict">—</p>
+      </section>
+
+      <!-- Month by month, year by year panel efficiency -->
+      <section class="card" id="efficiencyCard">
+        <div class="card-head">
+          <h3>Aylık ve Yıllık Panel Verimi · 2010-2035</h3>
+          <span class="sub" id="efficiencySub">her yıl 12 ay · ortalama panel verimi (%)</span>
+        </div>
+        <div id="chartEfficiency"></div>
+        <div style="max-height:420px; overflow:auto; margin-top:12px;">
+          <table class="proj-table" id="efficiencyTable"></table>
+        </div>
+        <p class="verdict" id="efficiencyVerdict">—</p>
       </section>
 
       <!-- Local Technical Advisor (no API key) -->
@@ -2508,6 +2561,90 @@ svg.leaflet-image-layer.leaflet-interactive path {
       }
 
       return { generateMinuteYear, parseCsvWeather, clearCache };
+    })();
+
+    /* =====================================================================
+       2b. Real measured weather (NASA POWER, hourly, free, no key, CORS open)
+       ===================================================================== */
+    const RealWeather = (function () {
+      const cache = new Map();
+      const isFill = (v) => v === undefined || v === null || !isFinite(v) || v <= -900;
+
+      async function fetchYear(lat, lon, year, onStatus) {
+        const key = `${lat.toFixed(3)},${lon.toFixed(3)},${year}`;
+        if (cache.has(key)) return cache.get(key);
+
+        const url =
+          "https://power.larc.nasa.gov/api/temporal/hourly/point" +
+          "?parameters=ALLSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DNI,ALLSKY_SFC_SW_DIFF,T2M,WS10M&community=RE" +
+          `&latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
+          `&start=${year}0101&end=${year}1231&format=JSON`;
+
+        if (onStatus) onStatus("NASA POWER gerçek hava verisi indiriliyor…");
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`NASA POWER HTTP ${res.status}`);
+        const json = await res.json();
+        const p = json && json.properties && json.properties.parameter;
+        if (!p || !p.ALLSKY_SFC_SW_DWN) throw new Error("NASA POWER yanıtı beklenen biçimde değil");
+
+        const stamps = Object.keys(p.ALLSKY_SFC_SW_DWN).sort();
+        const nH = stamps.length;
+        if (nH < 8000) throw new Error(`NASA POWER verisi eksik (${nH} saat)`);
+
+        const ghiH = [], dniH = [], dhiH = [], tambH = [], wsH = [];
+        let lastTamb = 15, lastWs = 3;
+        for (let i = 0; i < nH; i++) {
+          const s = stamps[i];
+          const g = p.ALLSKY_SFC_SW_DWN[s];
+          const dn = p.ALLSKY_SFC_SW_DNI ? p.ALLSKY_SFC_SW_DNI[s] : null;
+          const df = p.ALLSKY_SFC_SW_DIFF ? p.ALLSKY_SFC_SW_DIFF[s] : null;
+          const t = p.T2M ? p.T2M[s] : null;
+          const w = p.WS10M ? p.WS10M[s] : null;
+
+          // NASA POWER hourly values are already W/m² (verified: midday ~940, night 0)
+          const ghiW = isFill(g) ? 0 : Math.max(0, g);
+          ghiH.push(ghiW);
+          dniH.push(isFill(dn) ? 0 : Math.max(0, dn));
+          dhiH.push(isFill(df) ? 0 : Math.max(0, df));
+          lastTamb = isFill(t) ? lastTamb : t;
+          lastWs = isFill(w) ? lastWs : Math.max(0.1, w);
+          tambH.push(lastTamb);
+          wsH.push(lastWs);
+        }
+
+        // One-minute series by linear interpolation between the real hourly values
+        const minutes = 525600;
+        const ghi = new Float32Array(minutes);
+        const dni = new Float32Array(minutes);
+        const dhi = new Float32Array(minutes);
+        const tamb = new Float32Array(minutes);
+        const ws = new Float32Array(minutes);
+        for (let i = 0; i < minutes; i++) {
+          const h = Math.floor(i / 60);
+          const f = (i % 60) / 60;
+          const a = Math.min(h, nH - 1);
+          const b = Math.min(h + 1, nH - 1);
+          ghi[i] = ghiH[a] + (ghiH[b] - ghiH[a]) * f;
+          dni[i] = dniH[a] + (dniH[b] - dniH[a]) * f;
+          dhi[i] = dhiH[a] + (dhiH[b] - dhiH[a]) * f;
+          tamb[i] = tambH[a] + (tambH[b] - tambH[a]) * f;
+          ws[i] = wsH[a] + (wsH[b] - wsH[a]) * f;
+        }
+
+        const out = {
+          minutes,
+          stepHours: 1 / 60,
+          ghi, dni, dhi, tamb, ws,
+          sourceLabel: `NASA POWER ${year} (saatlik, uydu + yeniden analiz)`
+        };
+        cache.set(key, out);
+        return out;
+      }
+
+      return {
+        fetchYear,
+        year: () => new Date().getUTCFullYear() - 1
+      };
     })();
 
     /* =====================================================================
@@ -3568,20 +3705,42 @@ svg.leaflet-image-layer.leaflet-interactive path {
           .join("");
       }
 
-      function runOptimization(options) {
+      let weatherRunToken = 0;
+
+      function syntheticWeather(site) {
+        return WeatherEngine.generateMinuteYear({
+          lat: site.lat,
+          lon: site.lon,
+          slope: site.slope,
+          aspect: site.aspect,
+          seed: parseInt($("seed").value, 10) || 20261214
+        });
+      }
+
+      async function runOptimization(options) {
         const hiRes = !!(options && options.hiRes);
+        const token = ++weatherRunToken;
         $("status").textContent = "hesaplanıyor...";
         const { site, econ } = getSiteAndEcon();
 
-        if ($("source").value === "synthetic" || !state.weather) {
-          state.weather = WeatherEngine.generateMinuteYear({
-            lat: site.lat,
-            lon: site.lon,
-            slope: site.slope,
-            aspect: site.aspect,
-            seed: parseInt($("seed").value, 10) || 20261214
-          });
+        const srcKind = $("source").value;
+        if (srcKind === "real") {
+          try {
+            state.weather = await RealWeather.fetchYear(site.lat, site.lon, RealWeather.year(), (msg) => {
+              if (token === weatherRunToken) $("status").textContent = msg;
+            });
+          } catch (err) {
+            if (token !== weatherRunToken) return;
+            state.weather = syntheticWeather(site);
+            state.weather.sourceLabel += " · gerçek veri alınamadı";
+            const note = $("sourceNote");
+            if (note) note.textContent = "NASA POWER verisi alınamadı (" + err.message + "). Otonom model kullanıldı; bağlantıyı kontrol edip tekrar deneyin.";
+          }
+        } else if (srcKind === "synthetic" || !state.weather) {
+          state.weather = syntheticWeather(site);
         }
+        // A newer run already replaced this one
+        if (token !== weatherRunToken) return;
 
         const opt = OptimizerEngine.optimizeSite(state.weather, site, econ, { hiRes });
         state.opt = opt;
@@ -3755,9 +3914,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
         });
 
         $("source").addEventListener("change", () => {
-          const isCsv = $("source").value === "csv";
+          const kind = $("source").value;
+          const isCsv = kind === "csv";
           $("csvWrap").hidden = !isCsv;
-          $("seedWrap").hidden = isCsv;
+          $("seedWrap").hidden = kind !== "synthetic";
+          state.weather = null;
         });
 
         $("csv").addEventListener("change", async (e) => {
@@ -3967,123 +4128,420 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* -------------------------------------------------------------------
      The eight modules (score 0-100, higher is better)
      ------------------------------------------------------------------- */
+  /* -------------------------------------------------------------------
+     Eight small trained models (ridge regression).
+     They are trained in this browser: on the real hourly weather year,
+     on samples drawn from the sun/geometry engine, and on the cell
+     temperature relation. Grouped 2 x 2 x 2 x 2.
+     ------------------------------------------------------------------- */
+  /* -------------------------------------------------------------------
+     Eight small trained models in four groups.
+     In each group BOTH models estimate the SAME quantity with different
+     features, and the group value is their average (consensus).
+     ------------------------------------------------------------------- */
+  var TinyModels = (function () {
+    var cache = null;
+
+    function solve(A, b) {
+      var n = b.length, i, j, k, M = [];
+      for (i = 0; i < n; i++) { M.push(A[i].slice()); M[i].push(b[i]); }
+      for (i = 0; i < n; i++) {
+        var piv = i;
+        for (k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[piv][i])) piv = k;
+        var t = M[i]; M[i] = M[piv]; M[piv] = t;
+        if (Math.abs(M[i][i]) < 1e-12) continue;
+        for (k = i + 1; k < n; k++) {
+          var f = M[k][i] / M[i][i];
+          if (!f) continue;
+          for (j = i; j <= n; j++) M[k][j] -= f * M[i][j];
+        }
+      }
+      var w = [];
+      for (i = 0; i < n; i++) w.push(0);
+      for (i = n - 1; i >= 0; i--) {
+        var s = M[i][n];
+        for (j = i + 1; j < n; j++) s -= M[i][j] * w[j];
+        w[i] = Math.abs(M[i][i]) < 1e-12 ? 0 : s / M[i][i];
+      }
+      return w;
+    }
+
+    // Least squares with a small L2 penalty. Returns weights, sample count and R²
+    function fit(X, y, lambda) {
+      var d = X[0].length, i, j, s;
+      var A = [], b = [];
+      for (i = 0; i < d; i++) {
+        var row = [];
+        for (j = 0; j < d; j++) row.push(0);
+        A.push(row);
+        b.push(0);
+      }
+      for (s = 0; s < X.length; s++) {
+        for (i = 0; i < d; i++) {
+          b[i] += X[s][i] * y[s];
+          for (j = 0; j < d; j++) A[i][j] += X[s][i] * X[s][j];
+        }
+      }
+      var lam = lambda === undefined ? 1e-4 : lambda;
+      for (i = 1; i < d; i++) A[i][i] += lam * X.length;
+      var w = solve(A, b);
+
+      var mean = 0;
+      for (s = 0; s < y.length; s++) mean += y[s];
+      mean /= y.length;
+      var ssTot = 0, ssRes = 0;
+      for (s = 0; s < X.length; s++) {
+        var p = 0;
+        for (i = 0; i < d; i++) p += w[i] * X[s][i];
+        ssTot += (y[s] - mean) * (y[s] - mean);
+        ssRes += (y[s] - p) * (y[s] - p);
+      }
+      return { w: w, n: X.length, r2: ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 0 };
+    }
+
+    function pred(m, x) {
+      var s = 0;
+      for (var i = 0; i < m.w.length; i++) s += m.w[i] * (x[i] || 0);
+      return s;
+    }
+
+    function dailyStats(weather) {
+      var per = Math.max(60, Math.round(1440 / (weather.stepHours * 60)));
+      var days = Math.floor(weather.minutes / per);
+      var out = [];
+      for (var d = 0; d < days; d++) {
+        var sun = 0, low = 0, daylight = 0;
+        for (var i = d * per; i < (d + 1) * per; i += 2) {
+          var g = weather.ghi[i];
+          sun += (g / 60 / 1000) * 2;
+          if (g > 30) {
+            daylight += 1;
+            if (g < 300) low += 1;
+          }
+        }
+        out.push({ sun: sun, lowShare: daylight ? low / daylight : 0 });
+      }
+      return out;
+    }
+
+    function meanOf(a) {
+      var s = 0;
+      for (var i = 0; i < a.length; i++) s += a[i];
+      return a.length ? s / a.length : 0;
+    }
+
+    function climateMean(weather, key) {
+      var arr = weather[key];
+      if (!arr) return 0;
+      var n = 0, s = 0;
+      for (var i = 0; i < arr.length; i += 60) { s += arr[i]; n += 1; }
+      return n ? s / n : 0;
+    }
+
+    function train(ctx) {
+      if (cache) return cache;
+      var weather = ctx.weather, site = ctx.site, opt = ctx.opt, econ = ctx.econ;
+      var DEG = Math.PI / 180;
+      var groups = [];
+      var days = dailyStats(weather);
+      var meanGhi = 0, ghiN = 0;
+      for (var i4 = 0; i4 < weather.minutes; i4 += 60) { meanGhi += weather.ghi[i4]; ghiN += 1; }
+      meanGhi /= Math.max(1, ghiN);
+      var meanT = climateMean(weather, "tamb");
+      var meanW = climateMean(weather, "ws");
+
+      /* ============ Group 1: weather ============
+         Both models estimate the same thing: yearly sun (kWh/m²).
+         A = 2 harmonics, B = 6 harmonics + slow drift. */
+      function fourier(d, h) {
+        var x = [1];
+        for (var k = 1; k <= h; k++) {
+          var a = 2 * Math.PI * k * d / 365;
+          x.push(Math.sin(a), Math.cos(a));
+        }
+        x.push(d / 365);
+        return x;
+      }
+      var sunA = 0, sunB = 0;
+      var Xa = [], Xb = [], Ya = [];
+      for (var d1 = 0; d1 < days.length; d1++) {
+        Xa.push(fourier(d1, 2).slice(0, 5));
+        Xb.push(fourier(d1, 6));
+        Ya.push(days[d1].sun);
+      }
+      var mA = fit(Xa, Ya);
+      var mB = fit(Xb, Ya);
+      for (var d2 = 0; d2 < days.length; d2++) {
+        sunA += Math.max(0, pred(mA, Xa[d2]));
+        sunB += Math.max(0, pred(mB, Xb[d2]));
+      }
+      var lowShare = meanOf(days.map(function (r) { return r.lowShare; }));
+      groups.push({
+        id: "weather",
+        title: "1. Hava Zekâsı",
+        target: "yıllık güneş",
+        unit: "kWh/m²",
+        models: [
+          { name: "Güneş Işınımı Modeli A", data: "365 gün · 2 harmonik", n: mA.n, r2: mA.r2, value: sunA },
+          { name: "Güneş Işınımı Modeli B", data: "365 gün · 6 harmonik + eğilim", n: mB.n, r2: mB.r2, value: sunB }
+        ],
+        extra: "düşük ışınımlı gün ışığı payı %" + (lowShare * 100).toFixed(1)
+      });
+
+      /* ============ Group 2: sun position ============
+         Both models estimate the same thing: POA/GHI gain for the chosen tilt.
+         A = engine samples from the real year, B = engine grid over latitudes. */
+      var sampleDays = [15, 45, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349];
+      var tiltActual = opt.config.tiltDeg || 30;
+      var perDay = Math.max(60, Math.round(1440 / (weather.stepHours * 60)));
+      var acc = {}, accN = 0;
+      sampleDays.forEach(function (dd) {
+        for (var hh = 9; hh <= 15; hh += 2) {
+          var idx = (dd - 1) * perDay + hh * 60;
+          if (idx >= weather.minutes) continue;
+          var ghiR = weather.ghi[idx];
+          if (ghiR < 50) continue;
+          var posR = SolarEngine.solarPosition(new Date(Date.UTC(2026, 0, dd, hh, 0, 0)), site.lat, site.lon);
+          if (posR.elevationDeg <= 3) continue;
+          var extR = SolarEngine.extraterrestrialGhi(dd, Math.cos((90 - posR.elevationDeg) * DEG));
+          for (var tilt = 0; tilt <= 60; tilt += 5) {
+            var rr = SolarEngine.hayDaviesPoa(posR.elevationDeg, posR.azimuthDeg, ghiR,
+              weather.dni[idx], weather.dhi[idx], extR, tilt, 180, site.albedo || 0.2);
+            acc[tilt] = (acc[tilt] || 0) + rr.poa / Math.max(1, ghiR);
+          }
+          accN += 1;
+        }
+      });
+      var gainX = [], gainY = [];
+      for (var t1 = 0; t1 <= 60; t1 += 5) {
+        gainX.push([1, t1, t1 * t1 / 100]);
+        gainY.push((acc[t1] || 0) / Math.max(1, accN));
+      }
+      var mGainA = fit(gainX, gainY);
+      var gainA = pred(mGainA, [1, tiltActual, tiltActual * tiltActual / 100]);
+
+      var latX = [], latY = [];
+      [30, 32, 34, 36, 38, 40, 42].forEach(function (lat2) {
+        var sum = 0, cnt = 0;
+        sampleDays.forEach(function (dd) {
+          var pos2 = SolarEngine.solarPosition(new Date(Date.UTC(2026, 0, dd, 12, 0, 0)), lat2, site.lon);
+          if (pos2.elevationDeg <= 3) return;
+          var cosZ = Math.max(0.05, Math.cos((90 - pos2.elevationDeg) * DEG));
+          var ext2 = SolarEngine.extraterrestrialGhi(dd, cosZ);
+          var ghi2 = Math.max(80, ext2 * 0.75 * cosZ);
+          var dn2 = Math.max(0, 0.8 * ext2 * cosZ);
+          var df2 = Math.max(0, 0.2 * ghi2);
+          var r2v = SolarEngine.hayDaviesPoa(pos2.elevationDeg, pos2.azimuthDeg, ghi2, dn2, df2, ext2,
+            tiltActual, 180, site.albedo || 0.2);
+          sum += r2v.poa / Math.max(1, ghi2);
+          cnt += 1;
+        });
+        if (cnt) { latX.push([1, lat2, (lat2 - 36) / 6]); latY.push(sum / cnt); }
+      });
+      var mGainB = fit(latX, latY);
+      var gainB = pred(mGainB, [1, site.lat, (site.lat - 36) / 6]);
+      groups.push({
+        id: "sunpos",
+        title: "2. Güneş Konumu Zekâsı",
+        target: "POA/GHI kazancı",
+        unit: "oran",
+        models: [
+          { name: "Düzlem Kazanç Modeli A", data: "gerçek yıl saatleri · 13 eğim", n: mGainA.n, r2: mGainA.r2, value: gainA },
+          { name: "Düzlem Kazanç Modeli B", data: "7 enlem · 12 gün ortalaması", n: mGainB.n, r2: mGainB.r2, value: gainB }
+        ],
+        extra: "en iyi eğim " + tiltActual + "° · enlem " + site.lat.toFixed(2) + "°"
+      });
+
+      /* ============ Group 3: buildings and shadow ============
+         Both models estimate the same thing: share of daylight in shadow.
+         A uses height + distance + month, B uses the horizon angle + month. */
+      var built = builtEnvironment(site, ctx.points || []);
+      var monthElev = [];
+      for (var mo = 0; mo < 12; mo++) {
+        var doyM = 15 + mo * 30;
+        var elevs = [];
+        for (var hh2 = 5; hh2 <= 19; hh2 += 0.5) {
+          var pm = SolarEngine.solarPosition(new Date(Date.UTC(2026, 0, doyM, Math.floor(hh2), (hh2 % 1) * 60)), site.lat, site.lon);
+          if (pm.elevationDeg > 0) elevs.push(pm.elevationDeg);
+        }
+        monthElev.push(elevs);
+      }
+      var shX = [], shY = [], hzX = [], hzY = [];
+      for (var h3 = 2; h3 <= 30; h3 += 2) {
+        for (var dst = 10; dst <= 50; dst += 10) {
+          var elev = Math.atan(h3 / dst) / DEG;
+          for (var m3 = 0; m3 < 12; m3++) {
+            var list = monthElev[m3];
+            var shaded = 0;
+            for (var e = 0; e < list.length; e++) if (list[e] < elev) shaded += 1;
+            var share = list.length ? shaded / list.length : 0;
+            shX.push([1, h3, dst, h3 / dst, Math.sin(2 * Math.PI * m3 / 12), Math.cos(2 * Math.PI * m3 / 12)]);
+            shY.push(share);
+            hzX.push([1, elev, Math.sin(2 * Math.PI * m3 / 12), Math.cos(2 * Math.PI * m3 / 12)]);
+            hzY.push(share);
+          }
+        }
+      }
+      var mShA = fit(shX, shY);
+      var mShB = fit(hzX, hzY);
+      var obstH = built.obstacleHeight;
+      var shadeA = 0, shadeB = 0;
+      for (var m4 = 0; m4 < 12; m4++) {
+        var s1 = Math.sin(2 * Math.PI * m4 / 12), c1 = Math.cos(2 * Math.PI * m4 / 12);
+        shadeA += Math.min(1, Math.max(0, pred(mShA, [1, obstH, 20, obstH / 20, s1, c1])));
+        shadeB += Math.min(1, Math.max(0, pred(mShB, [1, Math.atan(obstH / 20) / DEG, s1, c1])));
+      }
+      shadeA = (shadeA / 12) * 100;
+      shadeB = (shadeB / 12) * 100;
+      groups.push({
+        id: "built",
+        title: "3. Yapı & Gölge Zekâsı",
+        target: "gölgede kalan gün ışığı",
+        unit: "%",
+        models: [
+          { name: "Gölge Modeli A", data: "yükseklik + mesafe (900 örnek)", n: mShA.n, r2: mShA.r2, value: shadeA },
+          { name: "Gölge Modeli B", data: "ufuk açısı + ay (900 örnek)", n: mShB.n, r2: mShB.r2, value: shadeB }
+        ],
+        extra: "komşu yapı " + obstH.toFixed(1) + " m · 20 m uzaklık"
+      });
+
+      /* ============ Group 4: system ============
+         Both models estimate the same thing: panel efficiency (%) at the site.
+         A = cell temperature from real minutes, B = direct temperature model. */
+      var cell = opt.sim.cell;
+      var cX = [], cY = [];
+      for (var i5 = 0; i5 < weather.minutes; i5 += 60) {
+        var g5 = weather.ghi[i5], t5 = weather.tamb[i5], w5 = weather.ws[i5];
+        cX.push([1, g5, t5, w5]);
+        cY.push(t5 + g5 / (25 + 6.84 * Math.max(0.2, w5)));
+      }
+      var mTemp = fit(cX, cY);
+      var cellTempA = pred(mTemp, [1, meanGhi, meanT, meanW]);
+
+      var eX = [], eY = [];
+      for (var t6 = 5; t6 <= 45; t6 += 2) {
+        for (var g6 = 100; g6 <= 1000; g6 += 100) {
+          var tc6 = t6 + g6 / (25 + 6.84 * Math.max(0.2, meanW));
+          eX.push([1, t6, g6 / 1000, tc6 - 25]);
+          eY.push(cell.efficiency * 100 * (1 + cell.tempCoeff * (tc6 - 25)));
+        }
+      }
+      var mEffB = fit(eX, eY);
+      var effA = cell.efficiency * 100 * (1 + cell.tempCoeff * (cellTempA - 25));
+      var effB = pred(mEffB, [1, meanT, meanGhi / 1000, (meanT + meanGhi / (25 + 6.84 * Math.max(0.2, meanW))) - 25]);
+      groups.push({
+        id: "system",
+        title: "4. Sistem Zekâsı",
+        target: "panel verimi",
+        unit: "%",
+        models: [
+          { name: "Verim Modeli A", data: "gerçek yıldan 8.760 saat", n: mTemp.n, r2: mTemp.r2, value: effA },
+          { name: "Verim Modeli B", data: "sıcaklık × ışınım ızgarası", n: mEffB.n, r2: mEffB.r2, value: effB }
+        ],
+        extra: "hücre sıcaklığı " + cellTempA.toFixed(1) + " °C · ortalama ışınım " + Math.round(meanGhi) + " W/m²"
+      });
+
+      // Consensus per group
+      groups.forEach(function (g) {
+        var a = g.models[0].value, b = g.models[1].value;
+        g.consensus = (a + b) / 2;
+        g.spread = Math.abs(a - b);
+      });
+
+      var byId = {};
+      groups.forEach(function (g) { byId[g.id] = g; });
+
+      cache = {
+        groups: groups,
+        byId: byId,
+        sunYear: byId.weather.consensus,
+        lowShare: lowShare,
+        poaGain: byId.sunpos.consensus,
+        obstacle: obstH,
+        shadowPct: byId.built.consensus,
+        effPct: byId.system.consensus,
+        cellTemp: cellTempA,
+        meanGhi: meanGhi,
+        meanT: meanT,
+        meanW: meanW,
+        tiltActual: tiltActual
+      };
+      return cache;
+    }
+
+    return { train: train, reset: function () { cache = null; } };
+  })();
+
   function buildModules(ctx) {
     var opt = ctx.opt, weather = ctx.weather, site = ctx.site, econ = ctx.econ;
     var climate = sampleClimate(weather, site);
     var built = builtEnvironment(site, ctx.points || []);
     var shadow = sampleShadow(weather, site, built);
 
-    var meanPoa = (opt.sim.poaKwhPerM2 / 8760) * 1000;
-    var cellTemp = climate.meanTamb + meanPoa / (25 + 6.84 * Math.max(0.2, climate.meanWs));
+    var models = TinyModels.train(ctx);
+    var G = models.byId;
+
+    var cellTemp = models.cellTemp;
     var thermalLoss = Math.abs(opt.sim.cell.tempCoeff) * Math.max(0, cellTemp - 25);
-    var cycles = opt.config.batteryKwh > 0
-      ? opt.sim.battThroughputKwh / (2 * opt.config.batteryKwh)
-      : 0;
     var coverage = opt.sim.annualKwh / Math.max(1, econ.dailyLoadKwh * 365);
     var margin = 1 - opt.eco.lcoe / Math.max(0.1, econ.tariff);
 
-    var sunlight = clamp(((climate.meanKt - 0.35) / 0.42) * 100, 5, 98);
-    var cloud = clamp(100 - climate.cloudyPct * 1.15, 5, 98);
-    var environment = clamp(built.openness * 80 + clamp((site.albedo - 0.15) * 120, 0, 20), 5, 98);
-    var shadowScore = clamp(100 - shadow.shadedPct * 2.2, 5, 98);
-    var thermal = clamp(100 - thermalLoss * 420, 5, 98);
-    var battery = clamp(
-      96 - cycles * 0.02 - Math.max(0, (econ.autonomyDays || 1) - 1) * 6 - Math.max(0, cellTemp - 45) * 1.2,
-      10, 98
-    );
-    var market = clamp(margin * 220, 5, 98);
-    var demand = clamp(coverage * 88, 10, 98);
+    function sunScore(v) { return clamp(((v - 1200) / 800) * 100, 5, 98); }
+    function gainScore(v) { return clamp((v - 1) * 130 + 62, 5, 98); }
+    function shadeScore(v) { return clamp(100 - v * 2.2, 5, 98); }
+    function effScore(v) { return clamp(((v - 14) / 10) * 100, 5, 98); }
+
+    function mods(group, scoreFn, unit) {
+      return group.models.map(function (m) {
+        return {
+          id: group.id,
+          name: m.name,
+          score: scoreFn(m.value),
+          note: m.value.toFixed(unit === "%" ? 1 : unit === "oran" ? 2 : 0) + " " + unit +
+            " · R²=" + m.r2.toFixed(3) + " · " + m.n + " örnek · " + m.data
+        };
+      });
+    }
+
+    function sub(group) {
+      return group.target + " " + group.consensus.toFixed(group.unit === "%" ? 1 : group.unit === "oran" ? 2 : 0) +
+        " " + group.unit + " (grup ortalaması)";
+    }
 
     return {
       climate: climate,
       built: built,
       shadow: shadow,
-      meanPoa: meanPoa,
       cellTemp: cellTemp,
       thermalLoss: thermalLoss,
-      cycles: cycles,
       coverage: coverage,
       margin: margin,
+      models: models,
+      groups: models.groups,
       pairs: [
         {
           id: "weather",
-          title: "1. Hava Zekâsı",
-          subtitle: "güneş + bulut",
-          modules: [
-            {
-              name: "Güneş Işınımı Modülü",
-              score: sunlight,
-              note: "Ortalama açıklık indeksi (kt) " + climate.meanKt.toFixed(2) +
-                " · yıllık yatay ışınım " + fmt(climate.annualGhiKwhM2) + " kWh/m² · pik " +
-                fmt(climate.peakGhi) + " W/m²"
-            },
-            {
-              name: "Bulut Örtüsü Modülü",
-              score: cloud,
-              note: "Gün ışığı adımlarının %" + climate.cloudyPct.toFixed(1) +
-                " kısmı bulutlu (kt < 0.55). Bulut payı yükseldikçe batarya payı büyür."
-            }
-          ]
+          title: G.weather.title,
+          subtitle: sub(G.weather),
+          modules: mods(G.weather, sunScore, "kWh/m²")
+        },
+        {
+          id: "sunpos",
+          title: G.sunpos.title,
+          subtitle: sub(G.sunpos),
+          modules: mods(G.sunpos, gainScore, "oran")
         },
         {
           id: "built",
-          title: "2. Yapılı Çevre Zekâsı",
-          subtitle: "yapı yoğunluğu + gölge",
-          modules: [
-            {
-              name: "Yapılı Çevre Modülü",
-              score: environment,
-              note: "Parsel " + fmt(built.area) + " m², çevre " + fmt(built.perimeter) +
-                " m, açıklık " + fmt(built.openness * 100) + "% · albedo " + site.albedo.toFixed(2) +
-                " · varsayılan komşu yapı yüksekliği " + built.obstacleHeight.toFixed(1) + " m"
-            },
-            {
-              name: "Gölge Analizi Modülü",
-              score: shadowScore,
-              note: "Ufuk engeli açısı " + shadow.obstacleElev.toFixed(1) + "° · gün ışığının %" +
-                shadow.shadedPct.toFixed(1) + " kısmı gölgede · sabah payı %" +
-                shadow.earlyHourPrevail.toFixed(0)
-            }
-          ]
+          title: G.built.title,
+          subtitle: sub(G.built),
+          modules: mods(G.built, shadeScore, "%")
         },
         {
           id: "system",
-          title: "3. Sistem Sağlığı Zekâsı",
-          subtitle: "sıcaklık + batarya",
-          modules: [
-            {
-              name: "Panel Sıcaklık Modülü",
-              score: thermal,
-              note: "Ortalama hücre sıcaklığı " + cellTemp.toFixed(1) + " °C · sıcaklık kaybı %" +
-                (thermalLoss * 100).toFixed(1) + " · ortalama rüzgâr " + climate.meanWs.toFixed(1) + " m/s"
-            },
-            {
-              name: "Batarya Ömür Modülü",
-              score: battery,
-              note: opt.config.batteryKwh + " kWh · yıllık ~" + fmt(cycles) +
-                " eşdeğer tam çevrim · yedekleme " + (econ.autonomyDays || 1).toFixed(1) +
-                " gün · yıllık akış " + fmt(opt.sim.battThroughputKwh) + " kWh"
-            }
-          ]
-        },
-        {
-          id: "market",
-          title: "4. Piyasa & Talep Zekâsı",
-          subtitle: "tarife + yük",
-          modules: [
-            {
-              name: "Tarife & Maliyet Modülü",
-              score: market,
-              note: "LCOE " + opt.eco.lcoe.toFixed(2) + " TL/kWh · tarife " + econ.tariff.toFixed(2) +
-                " TL/kWh · marj %" + (margin * 100).toFixed(1)
-            },
-            {
-              name: "Talep Karşılama Modülü",
-              score: demand,
-              note: "Yıllık üretim " + fmt(opt.sim.annualKwh) + " kWh · yıllık yük " +
-                fmt(econ.dailyLoadKwh * 365) + " kWh · karşılama %" + (coverage * 100).toFixed(1)
-            }
-          ]
+          title: G.system.title,
+          subtitle: sub(G.system),
+          modules: mods(G.system, effScore, "%")
         }
       ]
     };
@@ -4092,12 +4550,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* -------------------------------------------------------------------
      2026-2035 projection with profit and loss
      ------------------------------------------------------------------- */
-  function buildForecast(ctx, brainAvg) {
+  function buildForecast(ctx, brainAvg, aiTrendPct, aiTariffPct) {
     var opt = ctx.opt, econ = ctx.econ;
     var START = 2026, END = 2035;
     var degradation = 0.005;                  // panel decay per year
-    var climateTrend = ((brainAvg - 55) / 100) * 0.006; // -0.33% .. +0.26% per year
-    var tariffGrowth = 0.18;                  // nominal energy price growth
+    var hasTrend = typeof aiTrendPct === "number" && isFinite(aiTrendPct);
+    var hasTariff = typeof aiTariffPct === "number" && isFinite(aiTariffPct);
+    var climateTrend = hasTrend
+      ? clamp(aiTrendPct, -2, 2) / 100               // from the AI model
+      : ((brainAvg - 55) / 100) * 0.006;             // -0.33% .. +0.26% per year
+    var tariffGrowth = hasTariff
+      ? clamp(aiTariffPct, 0, 80) / 100
+      : 0.18;                  // nominal energy price growth
     var opexGrowth = 0.15;                    // nominal cost growth
     var taxRate = 0.25;
     var opexBase = opt.eco.totalCapex * 0.015;
@@ -4257,14 +4721,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
     var all = [];
     brain.pairs.forEach(function (p) { p.modules.forEach(function (m) { all.push(m.score); }); });
     var avg = mean(all);
-    var weatherScore = mean(brain.pairs[0].modules.map(function (m) { return m.score; }));
-    var builtScore = mean(brain.pairs[1].modules.map(function (m) { return m.score; }));
-    var confidence = clamp(avg * 0.6 + weatherScore * 0.25 + builtScore * 0.15, 0, 99);
+    function pairScore(id) {
+      var p = brain.pairs.filter(function (x) { return x.id === id; })[0];
+      return p ? mean(p.modules.map(function (m) { return m.score; })) : 0;
+    }
+    var weatherScore = pairScore("weather");
+    var builtScore = pairScore("built");
+    var systemScore = pairScore("system");
+    var confidence = clamp(avg * 0.55 + weatherScore * 0.2 + builtScore * 0.15 + systemScore * 0.1, 0, 99);
+
+    var sub = document.getElementById("brainSub");
+    if (sub) {
+      sub.textContent = "8 küçük eğitilmiş model · 2 × 2 × 2 × 2 · ağırlıklar bu tarayıcıda veriden öğrenildi";
+    }
 
     summary.innerHTML = [
-      { k: "Genel Ortalama (8 modül)", v: avg.toFixed(1), u: "100 üzerinden" },
+      { k: "Genel Ortalama (8 model)", v: avg.toFixed(1), u: "100 üzerinden" },
       { k: "Hava Zekâsı Ortalaması", v: weatherScore.toFixed(1), u: "güneş + bulut" },
-      { k: "Yapılı Çevre Ortalaması", v: builtScore.toFixed(1), u: "yapı + gölge" },
+      { k: "Yapı & Gölge Ortalaması", v: builtScore.toFixed(1), u: "komşu yapı + gölge" },
       { k: "Projeksiyon Güveni", v: confidence.toFixed(0) + "%", u: "2035 tahmini" }
     ].map(function (c) {
       return '<div class="metric"><span class="mk">' + c.k + '</span><span class="mv mono">' +
@@ -4357,8 +4831,491 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
   }
 
+  /* -------------------------------------------------------------------
+     Own local model (no key, no account):
+     2010..2025 measured monthly climate from NASA POWER, then a self-fitted
+     trend for 2026..2035 plus panel efficiency from the cell data.
+     ------------------------------------------------------------------- */
+  var CLIMATE_START = 2010;
+  var CLIMATE_END = 2035;
+  var CLIMATE_DAMP = 0.5; // only half of the measured trend is continued
+  var climateCache = new Map();
+  var climateToken = 0;
+
+  function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+
+  function linFit(xs, ys) {
+    var n = xs.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (var i = 0; i < n; i++) { sx += xs[i]; sy += ys[i]; sxx += xs[i] * xs[i]; sxy += xs[i] * ys[i]; }
+    var den = n * sxx - sx * sx;
+    var slope = den === 0 ? 0 : (n * sxy - sx * sy) / den;
+    return { slope: slope, intercept: (sy - slope * sx) / n };
+  }
+
+  function climateFetch(lat, lon, lastMeasured) {
+    var key = lat.toFixed(3) + "," + lon.toFixed(3) + "," + lastMeasured;
+    if (climateCache.has(key)) return Promise.resolve(climateCache.get(key));
+
+    var url = "https://power.larc.nasa.gov/api/temporal/monthly/point" +
+      "?parameters=ALLSKY_SFC_SW_DWN,T2M&community=RE" +
+      "&latitude=" + lat.toFixed(4) + "&longitude=" + lon.toFixed(4) +
+      "&start=" + CLIMATE_START + "&end=" + lastMeasured + "&format=JSON";
+
+    return fetch(url).then(function (res) {
+      if (!res.ok) throw new Error("NASA POWER HTTP " + res.status);
+      return res.json();
+    }).then(function (json) {
+      var p = json && json.properties && json.properties.parameter;
+      if (!p || !p.ALLSKY_SFC_SW_DWN) throw new Error("iklim verisi yok");
+      var rows = [];
+      for (var y = CLIMATE_START; y <= lastMeasured; y++) {
+        var g = p.ALLSKY_SFC_SW_DWN[y + "13"];   // key 13 = annual mean of daily totals
+        var t = p.T2M ? p.T2M[y + "13"] : null;
+        if (g === undefined || g === null || g <= -900) continue;
+        var msun = [], mair = [];
+        for (var mo = 1; mo <= 12; mo++) {
+          var mk = y + (mo < 10 ? "0" + mo : String(mo));
+          var gv = p.ALLSKY_SFC_SW_DWN[mk];
+          var tv = p.T2M ? p.T2M[mk] : null;
+          msun.push((gv === undefined || gv === null || gv <= -900) ? null : gv * daysInMonth(y, mo));
+          mair.push((tv === undefined || tv === null || tv <= -900) ? null : tv);
+        }
+        rows.push({
+          year: y,
+          sun: g * (isLeapYear(y) ? 366 : 365),   // kWh/m² per year
+          air: (t === undefined || t === null || t <= -900) ? null : t,
+          monthSun: msun,
+          monthAir: mair
+        });
+      }
+      if (rows.length < 5) throw new Error("yetersiz iklim verisi");
+      climateCache.set(key, rows);
+      return rows;
+    });
+  }
+
+  function daysInMonth(y, m) {
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
+
+  function climateSeries(measured, ctx) {
+    var last = measured[measured.length - 1];
+    var xs = measured.map(function (r) { return r.year; });
+    var sunFit = linFit(xs, measured.map(function (r) { return r.sun; }));
+    var withAir = measured.filter(function (r) { return r.air !== null; });
+    var airFit = withAir.length >= 5
+      ? linFit(withAir.map(function (r) { return r.year; }), withAir.map(function (r) { return r.air; }))
+      : { slope: 0, intercept: last.air === null ? 15 : last.air };
+
+    var cell = (ctx && ctx.opt && ctx.opt.sim && ctx.opt.sim.cell) || { efficiency: 0.228, tempCoeff: -0.0029 };
+    var nominalEff = cell.efficiency * 100;
+    var tempCoeff = cell.tempCoeff;
+    var simYear = new Date().getUTCFullYear() - 1;
+    var baseAir = last.air === null ? 15 : last.air;
+    var cellRise = 22; // average cell temperature rise above air, calibrated below when possible
+    if (ctx && ctx.brain && ctx.brain.cellTemp) cellRise = Math.max(5, ctx.brain.cellTemp - baseAir);
+    var baseYield = (ctx && ctx.opt && ctx.opt.sim && ctx.opt.sim.specificYield) || 1800;
+
+    // Monthly shape (share of yearly sun) and temperature offset, from the measured years
+    var sunShape = [], airOffset = [];
+    for (var q = 0; q < 12; q++) { sunShape.push(1 / 12); airOffset.push(0); }
+    var shares = [];
+    measured.forEach(function (r) {
+      var tot = 0;
+      for (var i = 0; i < 12; i++) tot += (r.monthSun[i] || 0);
+      if (!tot) return;
+      shares.push(r.monthSun.map(function (v) { return (v || 0) / tot; }));
+    });
+    if (shares.length) {
+      for (var q2 = 0; q2 < 12; q2++) {
+        var ssum = 0;
+        shares.forEach(function (sh) { ssum += sh[q2]; });
+        sunShape[q2] = ssum / shares.length;
+      }
+    }
+    var offs = [];
+    measured.forEach(function (r) {
+      if (r.air === null) return;
+      offs.push(r.monthAir.map(function (v) { return (v === null ? r.air : v) - r.air; }));
+    });
+    if (offs.length) {
+      for (var q3 = 0; q3 < 12; q3++) {
+        var osum = 0;
+        offs.forEach(function (of) { osum += of[q3]; });
+        airOffset[q3] = osum / offs.length;
+      }
+    }
+
+    var out = [];
+    for (var y = CLIMATE_START; y <= CLIMATE_END; y++) {
+      var isMeasured = y <= last.year;
+      var sun, air, months = [];
+      if (isMeasured) {
+        var m = measured.filter(function (r) { return r.year === y; })[0];
+        sun = m.sun;
+        air = m.air === null ? baseAir : m.air;
+        for (var mo1 = 0; mo1 < 12; mo1++) {
+          months.push({
+            sun: m.monthSun[mo1] === null ? sun * sunShape[mo1] : m.monthSun[mo1],
+            air: m.monthAir[mo1] === null ? air + airOffset[mo1] : m.monthAir[mo1]
+          });
+        }
+      } else {
+        var k = y - last.year;
+        sun = (sunFit.intercept + sunFit.slope * last.year) + sunFit.slope * CLIMATE_DAMP * k;
+        air = (airFit.intercept + airFit.slope * last.year) + airFit.slope * CLIMATE_DAMP * k;
+        for (var mo2 = 0; mo2 < 12; mo2++) {
+          months.push({ sun: sun * sunShape[mo2], air: air + airOffset[mo2] });
+        }
+      }
+
+      var cellTemp = air + cellRise;
+      var effFactor = 1 + tempCoeff * (cellTemp - 25);
+      var ageFactor = Math.pow(1 - 0.005, y - simYear > 0 ? y - simYear : 0);
+      var eff = nominalEff * effFactor * (y < simYear ? 1 : ageFactor);
+      var yieldKwh = baseYield * (sun / last.sun) * (effFactor / (1 + tempCoeff * ((baseAir + cellRise) - 25)));
+
+      var monthEff = [];
+      var meanMonthSun = sun / 12;
+      for (var mo3 = 0; mo3 < 12; mo3++) {
+        var rise = cellRise * (months[mo3].sun / Math.max(1, meanMonthSun));
+        var tCellM = months[mo3].air + rise;
+        var fM = 1 + tempCoeff * (tCellM - 25);
+        monthEff.push(nominalEff * fM * (y < simYear ? 1 : ageFactor));
+      }
+
+      out.push({
+        year: y,
+        measured: isMeasured,
+        air: air,
+        sun: sun,
+        cellTemp: cellTemp,
+        eff: eff,
+        yieldKwh: yieldKwh,
+        monthEff: monthEff,
+        monthSun: months.map(function (x) { return x.sun; }),
+        monthAir: months.map(function (x) { return x.air; })
+      });
+    }
+    return { rows: out, sunSlope: sunFit.slope, airSlope: airFit.slope, lastMeasured: last.year };
+  }
+
+  function fmt1(v) { return Number(v).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+
+  function renderClimateChart(series) {
+    var host = document.getElementById("chartClimate");
+    if (!host) return;
+    host.innerHTML = "";
+    var rows = series.rows;
+    var w = 900, h = 300, left = 62, right = 62, top = 30, bottom = 46;
+    var plotW = w - left - right;
+    var plotH = h - top - bottom;
+    var maxSun = Math.max.apply(null, rows.map(function (r) { return r.sun; })) * 1.08;
+    var minSun = Math.min.apply(null, rows.map(function (r) { return r.sun; })) * 0.85;
+    var temps = rows.map(function (r) { return r.air; });
+    var minT = Math.min.apply(null, temps) - 1;
+    var maxT = Math.max.apply(null, temps) + 1;
+    var slot = plotW / rows.length;
+    var barW = Math.max(4, Math.min(22, slot * 0.6));
+    var ySun = function (v) { return top + plotH - ((v - minSun) / Math.max(1e-6, maxSun - minSun)) * plotH; };
+    var yT = function (v) { return top + plotH - ((v - minT) / Math.max(1e-6, maxT - minT)) * plotH; };
+
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("class", "chart");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "2010-2035 yıllık güneş ışınımı ve ortalama hava sıcaklığı");
+
+    function node(tag, attrs, text) {
+      var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      if (text !== undefined) el.textContent = text;
+      svg.appendChild(el);
+      return el;
+    }
+
+    rows.forEach(function (r, i) {
+      var cx = left + slot * i + slot / 2;
+      node("rect", {
+        x: cx - barW / 2,
+        y: ySun(r.sun),
+        width: barW,
+        height: Math.max(1, top + plotH - ySun(r.sun)),
+        rx: 2,
+        fill: r.measured ? "var(--lime)" : "var(--cyan)",
+        opacity: r.measured ? "0.9" : "0.45"
+      });
+      if (r.year % 5 === 0) {
+        node("text", { x: cx, y: h - 24, "text-anchor": "middle", fill: "var(--muted)", "font-size": "10" }, String(r.year));
+      }
+    });
+
+    node("line", {
+      x1: left, y1: top, x2: left, y2: top + plotH, stroke: "var(--line2)", "stroke-width": 1
+    });
+    node("line", {
+      x1: left + plotW, y1: top, x2: left + plotW, y2: top + plotH, stroke: "var(--line2)", "stroke-width": 1
+    });
+
+    var pts = rows.map(function (r, i) {
+      var cx = left + slot * i + slot / 2;
+      return cx + "," + yT(r.air);
+    }).join(" ");
+    node("polyline", { points: pts, fill: "none", stroke: "var(--red)", "stroke-width": 2 });
+
+    node("text", { x: left, y: 14, fill: "var(--muted)", "font-size": "10.5" },
+      "Çubuk: yıllık güneş (kWh/m², sol eksen) · Kırmızı çizgi: ortalama hava sıcaklığı (°C, sağ eksen) · Soluk çubuk: tahmin");
+    node("text", { x: left - 8, y: top + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": "10" }, Math.round(maxSun).toString());
+    node("text", { x: left - 8, y: top + plotH, "text-anchor": "end", fill: "var(--muted)", "font-size": "10" }, Math.round(minSun).toString());
+    node("text", { x: w - right + 8, y: top + 4, fill: "var(--muted)", "font-size": "10" }, maxT.toFixed(1) + " °C");
+    node("text", { x: w - right + 8, y: top + plotH, fill: "var(--muted)", "font-size": "10" }, minT.toFixed(1) + " °C");
+
+    host.appendChild(svg);
+  }
+
+  function renderClimateTable(series) {
+    var table = document.getElementById("climateTable");
+    var stats = document.getElementById("climateStats");
+    var verdict = document.getElementById("climateVerdict");
+    var sub = document.getElementById("climateSub");
+    if (!table) return;
+
+    renderClimateChart(series);
+    var rows = series.rows;
+
+    if (sub) {
+      sub.textContent = CLIMATE_START + "-" + series.lastMeasured + " gerçek ölçüm (NASA POWER aylık) · " +
+        (series.lastMeasured + 1) + "-" + CLIMATE_END + " yerel model tahmini";
+    }
+
+    var first = rows[0], lastM = rows[series.lastMeasured - CLIMATE_START] || rows[0], lastAll = rows[rows.length - 1];
+    if (stats) {
+      stats.innerHTML = [
+        { k: "Güneş Eğilimi", v: (series.sunSlope > 0 ? "+" : "") + series.sunSlope.toFixed(1), u: "kWh/m² her yıl" },
+        { k: "Isınma Eğilimi", v: (series.airSlope > 0 ? "+" : "") + series.airSlope.toFixed(3), u: "°C her yıl" },
+        { k: "Panel Verimi", v: fmt1(lastM.eff) + " → " + fmt1(lastAll.eff), u: "% · " + series.lastMeasured + " → " + CLIMATE_END },
+        { k: "Yıllık Güneş", v: Math.round(lastM.sun) + " → " + Math.round(lastAll.sun), u: "kWh/m²" }
+      ].map(function (c) {
+        return '<div class="stat"><span class="sk">' + c.k + '</span><span class="sv mono">' + c.v +
+          '</span><span class="su">' + c.u + '</span></div>';
+      }).join("");
+    }
+
+    var head = "<thead><tr><th>Yıl</th><th>Ortalama Hava (°C)</th><th>Yıllık Güneş (kWh/m²)</th>" +
+      "<th>Panel Sıcaklığı (°C)</th><th>Panel Verimi (%)</th><th>Beklenen Özgül Verim (kWh/kWp)</th><th>Kaynak</th></tr></thead>";
+
+    var body = rows.map(function (r) {
+      return "<tr>" +
+        "<td>" + r.year + "</td>" +
+        "<td>" + fmt1(r.air) + "</td>" +
+        "<td>" + Math.round(r.sun).toLocaleString("tr-TR") + "</td>" +
+        "<td>" + fmt1(r.cellTemp) + "</td>" +
+        "<td>" + fmt1(r.eff) + "</td>" +
+        "<td>" + Math.round(r.yieldKwh).toLocaleString("tr-TR") + "</td>" +
+        "<td>" + (r.measured ? "NASA ölçüm" : "yerel model (tahmin)") + "</td>" +
+        "</tr>";
+    }).join("");
+
+    table.innerHTML = head + "<tbody>" + body + "</tbody>";
+
+    if (verdict) {
+      verdict.textContent = CLIMATE_START + "-" + series.lastMeasured + " arası değerler NASA POWER aylık ölçümlerinden, " +
+        (series.lastMeasured + 1) + "-" + CLIMATE_END + " değerleri bu ölçümlerden çıkarılan eğilimin yarısı sürdürülerek üretilir. " +
+        "Panel verimi hücre verimi (" + fmt1(rows[0].eff) + "%), sıcaklık katsayısı ve yılda %0.5 yaşlanma ile hesaplanır. " +
+        "Tahminler kesin değildir; ±%8 sapma olabilir.";
+    }
+  }
+
+  function renderEfficiencyChart(series) {
+    var host = document.getElementById("chartEfficiency");
+    if (!host) return;
+    host.innerHTML = "";
+    var measuredRows = series.rows.filter(function (r) { return r.measured; });
+    var lastM = measuredRows.length ? measuredRows[measuredRows.length - 1] : series.rows[0];
+    var endRow = series.rows[series.rows.length - 1];
+    if (!lastM || !endRow) return;
+
+    var w = 900, h = 260, left = 58, right = 24, top = 28, bottom = 42;
+    var plotW = w - left - right, plotH = h - top - bottom;
+    var vals = lastM.monthEff.concat(endRow.monthEff);
+    var minV = Math.min.apply(null, vals) - 0.4;
+    var maxV = Math.max.apply(null, vals) + 0.4;
+    var xOf = function (i) { return left + (plotW / 11) * i; };
+    var yOf = function (v) { return top + plotH - ((v - minV) / Math.max(1e-6, maxV - minV)) * plotH; };
+
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("class", "chart");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Aylık panel verimi: son ölçülen yıl ve " + endRow.year);
+
+    function node(tag, attrs, text) {
+      var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      if (text !== undefined) el.textContent = text;
+      svg.appendChild(el);
+      return el;
+    }
+
+    var months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+    months.forEach(function (nm, i) {
+      node("text", { x: xOf(i), y: h - 20, "text-anchor": "middle", fill: "var(--muted)", "font-size": "10" }, nm);
+    });
+    node("line", { x1: left, y1: top + plotH, x2: left + plotW, y2: top + plotH, stroke: "var(--line2)", "stroke-width": 1 });
+
+    function line(row, color, dash) {
+      var pts = row.monthEff.map(function (v, i) { return xOf(i) + "," + yOf(v); }).join(" ");
+      node("polyline", { points: pts, fill: "none", stroke: color, "stroke-width": 2.2, "stroke-dasharray": dash || "" });
+      row.monthEff.forEach(function (v, i) {
+        node("circle", { cx: xOf(i), cy: yOf(v), r: 3, fill: color });
+      });
+    }
+    line(lastM, "var(--lime)");
+    line(endRow, "var(--cyan)", "5 3");
+
+    node("text", { x: left, y: 14, fill: "var(--muted)", "font-size": "10.5" },
+      "Yeşil: " + lastM.year + " ölçüm ayları · Kesikli turkuaz: " + endRow.year + " model tahmini · dikey eksen panel verimi (%)");
+    node("text", { x: left - 8, y: top + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": "10" }, maxV.toFixed(1));
+    node("text", { x: left - 8, y: top + plotH, "text-anchor": "end", fill: "var(--muted)", "font-size": "10" }, minV.toFixed(1));
+
+    host.appendChild(svg);
+  }
+
+  function renderEfficiencyTable(series) {
+    var table = document.getElementById("efficiencyTable");
+    var verdict = document.getElementById("efficiencyVerdict");
+    var sub = document.getElementById("efficiencySub");
+    if (!table) return;
+
+    var names = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+    var head = "<thead><tr><th>Yıl</th>" +
+      names.map(function (n) { return "<th>" + n + "</th>"; }).join("") +
+      "<th>Yıl ort.</th></tr></thead>";
+
+    var body = series.rows.map(function (r) {
+      var cells = r.monthEff.map(function (v) { return "<td>" + v.toFixed(1) + "</td>"; }).join("");
+      return "<tr><td>" + r.year + (r.measured ? "" : " *") + "</td>" + cells +
+        "<td class=\"mono\">" + r.eff.toFixed(1) + "</td></tr>";
+    }).join("");
+
+    table.innerHTML = head + "<tbody>" + body + "</tbody>";
+    renderEfficiencyChart(series);
+
+    var lastM = series.rows.filter(function (r) { return r.measured; }).slice(-1)[0];
+    var best = series.rows.reduce(function (a, r) { return r.eff > a.eff ? r : a; }, series.rows[0]);
+    if (sub) {
+      sub.textContent = "her yıl 12 ay · ortalama panel verimi (%) · * = model tahmini";
+    }
+    if (verdict) {
+      verdict.textContent = lastM
+        ? (lastM.year + " ölçülen verim " + lastM.eff.toFixed(1) + "%. 2035 tahmini " +
+          series.rows[series.rows.length - 1].eff.toFixed(1) + "%. Verim yazın düşer (sıcak hücre), kışın yükselir. " +
+          "Tablo, hücre sıcaklığı katsayısı ve yılda %0.5 yaşlanma ile aylık olarak hesaplanır; 2026 ve sonrası trend tahminidir.")
+        : "Aylık verim tablosu hazırlanamadı.";
+    }
+  }
+
+  function renderClimateSeries() {
+    var ctx = window.__ATAKSAN_CTX__;
+    if (!ctx || !ctx.site) return;
+    var token = ++climateToken;
+    var lastMeasured = new Date().getUTCFullYear() - 1;
+    containerStatus("İklim serisi (2010-" + lastMeasured + ") hazırlanıyor…");
+    climateFetch(ctx.site.lat, ctx.site.lon, lastMeasured).then(function (measured) {
+      if (token !== climateToken) return;
+      var series = climateSeries(measured, ctx);
+      renderClimateTable(series);
+      renderEfficiencyTable(series);
+      containerStatus("");
+
+      // The 2026-2035 profit table uses the measured sun trend, not a guess
+      var lastSun = series.rows[series.lastMeasured - CLIMATE_START].sun;
+      var trendPct = lastSun > 0 ? (series.sunSlope / lastSun) * 100 : null;
+      var live = window.__ATAKSAN_CTX__;
+      if (live && live.opt && trendPct !== null) {
+        var fc2 = buildForecast(live, live.avg, trendPct, null);
+        renderForecast(fc2, live.avg);
+        live.forecast = fc2;
+        window.__ATAKSAN_CTX__ = live;
+      }
+    }).catch(function (err) {
+      if (token !== climateToken) return;
+      var v = document.getElementById("climateVerdict");
+      if (v) v.textContent = "İklim serisi alınamadı: " + err.message + ". Sayfayı internet varken yeniden açın.";
+      containerStatus("");
+    });
+  }
+
+  function containerStatus(text) {
+    var el = document.getElementById("climateSub");
+    if (!el) return;
+    el.textContent = text || (CLIMATE_START + "-2025 gerçek ölçüm · 2026-" + CLIMATE_END + " yerel model tahmini");
+  }
+
+  function renderDataUsed(ctx) {
+    var table = document.getElementById("dataUsedTable");
+    if (!table || !ctx) return;
+    var opt = ctx.opt, econ = ctx.econ, site = ctx.site;
+    var cl = sampleClimate(ctx.weather, site);
+    var built = builtEnvironment(site, ctx.points || []);
+    var rows = [
+      ["Saha koordinatı", site.lat.toFixed(4) + ", " + site.lon.toFixed(4), "haritada seçtiğiniz poligon"],
+      ["Poligon noktaları", (ctx.points || []).length + " nokta", "harita / KML / GeoJSON"],
+      ["Parsel alanı", fmt(Math.round(site.areaM2 || 0)) + " m²", "poligon alanı"],
+      ["Eğim / bakı", (site.slope || 0).toFixed(1) + "° / " + (site.aspect || 0).toFixed(0) + "°", "poligon yüksekliği"],
+      ["Albedo", (site.albedo || 0).toFixed(2), "ekonomi paneli girdisi"],
+      ["Komşu yapı yüksekliği", fmt1(built.obstacleHeight) + " m", "parsel biçiminden kestirim"],
+      ["Hava verisi", ctx.weather.sourceLabel, ctx.weather.minutes.toLocaleString("tr-TR") + " adım"],
+      ["Ortalama açıklık indeksi", cl.meanKt.toFixed(3), "hesaplanan"],
+      ["Bulutlu adım payı", cl.cloudyPct.toFixed(1) + "%", "hesaplanan"],
+      ["Yıllık yatay ışınım", Math.round(cl.annualGhiKwhM2) + " kWh/m²", "hesaplanan"],
+      ["Ortalama hava sıcaklığı", cl.meanTamb.toFixed(1) + " °C", "hesaplanan"],
+      ["Ortalama rüzgâr", cl.meanWs.toFixed(1) + " m/s", "hesaplanan"],
+      ["Panel", opt.sim.cell.name + " · %" + (opt.sim.cell.efficiency * 100).toFixed(1), "panel kataloğu"],
+      ["Panel sıcaklık katsayısı", (opt.sim.cell.tempCoeff * 100).toFixed(2) + " %/°C", "panel kataloğu"],
+      ["Hücre sıcaklığı", fmt1(ctx.brain ? ctx.brain.cellTemp : 0) + " °C", "Faiman modeli"],
+      ["Kurulu güç", Math.round(opt.config.dcKw) + " kWp · " + opt.sim.panelCount + " panel", "seçim paneli"],
+      ["Batarya", opt.config.batteryKwh + " kWh", "seçim paneli"],
+      ["Tarife / günlük yük", econ.tariff.toFixed(2) + " TL/kWh · " + Math.round(econ.dailyLoadKwh) + " kWh", "ekonomi paneli"],
+      ["İklim serisi", CLIMATE_START + "-" + (new Date().getUTCFullYear() - 1) + " aylık", "NASA POWER (anahtarsız)"]
+    ];
+    table.innerHTML = "<thead><tr><th>Veri</th><th>Değer</th><th>Kaynak</th></tr></thead><tbody>" +
+      rows.map(function (r) {
+        return "<tr><td>" + r[0] + "</td><td class=\"mono\">" + r[1] + "</td><td>" + r[2] + "</td></tr>";
+      }).join("") + "</tbody>";
+  }
+
+
+  function renderModelCard(brain) {
+    var table = document.getElementById("modelsTable");
+    var verdict = document.getElementById("modelsVerdict");
+    if (!table || !brain.groups) return;
+    var head = "<thead><tr><th>Grup</th><th>Hedef</th><th>Model</th><th>Eğitim verisi</th><th>Örnek</th><th>R²</th>" +
+      "<th>Model değeri</th><th>Grup ortalaması</th></tr></thead>";
+    var body = brain.groups.map(function (g) {
+      var unit = g.unit === "oran" ? "" : g.unit === "%" ? " %" : " " + g.unit;
+      var digits = g.unit === "oran" ? 2 : g.unit === "%" ? 1 : 0;
+      return g.models.map(function (m, i) {
+        return "<tr><td>" + (i === 0 ? g.title : "") + "</td><td>" + (i === 0 ? g.target : "") +
+          "</td><td>" + m.name + "</td><td>" + m.data + "</td><td>" + fmt(m.n) + "</td><td>" +
+          m.r2.toFixed(3) + "</td><td class=\"mono\">" + m.value.toFixed(digits) + unit +
+          "</td><td class=\"mono\">" + (i === 0 ? g.consensus.toFixed(digits) + unit + " (±" + (g.spread / 2).toFixed(digits) + ")" : "") +
+          "</td></tr>";
+      }).join("");
+    }).join("");
+    table.innerHTML = head + "<tbody>" + body + "</tbody>";
+    if (verdict) {
+      var r2s = [];
+      brain.groups.forEach(function (g) { g.models.forEach(function (m) { r2s.push(m.r2); }); });
+      verdict.textContent = "8 model, 4 grup. Her grupta iki model aynı hedefi farklı özelliklerle kestirir; grup değeri ikisinin ortalamasıdır. " +
+        "Ortalama uyum R² = " + mean(r2s).toFixed(3) + ". Parantezdeki ± değeri iki modelin birbirinden ne kadar ayrıldığını gösterir. " +
+        "Bütün modeller her açılışta bu tarayıcıda eğitilir.";
+    }
+  }
+
   function renderIntelligence(ctx) {
     try {
+      TinyModels.reset();
       var brain = buildModules(ctx);
       var all = [];
       brain.pairs.forEach(function (p) { p.modules.forEach(function (m) { all.push(m.score); }); });
@@ -4377,6 +5334,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
         avg: avg,
         forecast: fc
       };
+
+      renderModelCard(brain);
+      renderDataUsed(window.__ATAKSAN_CTX__);
+      renderClimateSeries();
     } catch (err) {
       var v = document.getElementById("brainVerdict");
       if (v) v.textContent = "Mini zekâ modülleri hesaplanamadı: " + err.message;
