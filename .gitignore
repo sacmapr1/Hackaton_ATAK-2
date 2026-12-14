@@ -1,9 +1,0 @@
-# ham veri: 60 MB+ — depoda tutulmaz, tools/01_download.py ile üretilir
-data/raw/
-
-node_modules/
-dist/
-.venv/
-__pycache__/
-*.pyc
-.DS_Store
