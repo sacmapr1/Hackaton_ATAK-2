@@ -98,20 +98,26 @@ def poa_isotropic(ghi, dni, dhi, zen, az_south, tilt, azimuth, albedo=0.20):
     return beam + diff + refl
 
 
-def poa_hay(ghi, dni, dhi, zen, az_south, tilt, azimuth, albedo=0.20):
-    """Hay-Davies anizotropik model (acik hava icin daha dogru)."""
+def poa_hay(ghi, dni, dhi, zen, az_south, tilt, azimuth, albedo=0.20, rb_max=3.5):
+    """Hay-Davies anizotropik model.
+
+    Standart bicim:
+        A_i  = I_b / I_0            (anizotropi indeksi, I_0 = 1367 W/m2)
+        R_b  = cos(theta_i) / cos(theta_z)
+        D_c  = DHI * [ A_i*R_b + (1-A_i)*(1+cos b)/2 ]
+
+    Not: R_b ustten sinirlanir. Sinirlamazsak gunes ufka yakinken
+    (cos theta_z -> 0) difuz terim patlar ve fiziksel olmayan (>2x)
+    sonuclar cikar; ilk surumde tam olarak bu hata vardi.
+    """
     ci = np.maximum(0.0, cos_incidence(zen, az_south, tilt, azimuth))
-    cosz = np.maximum(0.01, np.cos(zen))
+    cosz = np.maximum(0.05, np.cos(zen))          # ufka yakin payda korumasi
 
-    # atmosfer disi yatay isinim
-    g0 = 1367.0 * cosz
-
-    with np.errstate(divide="ignore", invalid="ignore"):
-        ai = np.nan_to_num(ci / cosz, nan=0.0, posinf=0.0)
-        f = np.clip(np.nan_to_num(dhi / np.maximum(g0, 1e-6), nan=0.0), 0.0, 1.0)
+    ai = np.clip(dni / 1367.0, 0.0, 1.0)          # anizotropi indeksi
+    rb = np.clip(ci / cosz, 0.0, rb_max)          # beam egim faktoru
 
     beam = dni * ci
-    diff = dhi * (ai * f + (1.0 - f) * (1.0 + np.cos(tilt)) / 2.0)
+    diff = dhi * (ai * rb + (1.0 - ai) * (1.0 + np.cos(tilt)) / 2.0)
     refl = ghi * albedo * (1.0 - np.cos(tilt)) / 2.0
     return beam + diff + refl
 

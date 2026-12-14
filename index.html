@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Güneş Pusulası — GES Açı Hesaplayıcı</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel:#121b2e;
+    --panel-2:#18233a;
+    --line:#243147;
+    --text:#e8eefc;
+    --muted:#93a4c4;
+    --sun:#fbbf24;
+    --sun-2:#f97316;
+    --ok:#34d399;
+    --warn:#fbbf24;
+    --bad:#f87171;
+    --sky:#38bdf8;
+    --violet:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1e2a44 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 60px}
+  header.hero{padding:34px 0 10px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;color:var(--sun)}
+  .brand svg{width:26px;height:26px}
+  h1{margin:6px 0 4px;font-size:30px;line-height:1.2}
+  .sub{margin:0;color:var(--muted);font-size:15px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{
+    font-size:12.5px;color:var(--muted);border:1px solid var(--line);
+    background:var(--panel);border-radius:999px;padding:4px 11px;white-space:nowrap;
+  }
+  section{margin-top:22px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .card h2{margin:0 0 4px;font-size:17px}
+  .card .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:820px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){ .kpis{grid-template-columns:1fr} }
+  .kpi{
+    background:linear-gradient(160deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;
+  }
+  .kpi .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .kpi .v{font-size:24px;font-weight:700;margin-top:4px}
+  .kpi .s{color:var(--muted);font-size:12.5px}
+  .kpi.sun .v{color:var(--sun)}
+  .kpi.good .v{color:var(--ok)}
+  .kpi.bad .v{color:var(--bad)}
+  .kpi.sky .v{color:var(--sky)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:820px){ .grid2{grid-template-columns:1fr} }
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  input[type="search"],input[type="number"]{
+    background:#0e1728;border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:10px 12px;font-size:14px;outline:none;
+  }
+  input[type="search"]{flex:1;min-width:220px}
+  input[type="search"]:focus,input[type="number"]:focus{border-color:var(--sun-2)}
+  .prov-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:14px;
+  }
+  .prov{
+    text-align:left;cursor:pointer;color:var(--text);
+    background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;font:inherit;transition:transform .12s,border-color .12s,background .12s;
+  }
+  .prov:hover{transform:translateY(-2px);border-color:var(--sun-2);background:#1d2942}
+  .prov.active{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun) inset}
+  .prov .n{font-weight:600;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prov .d{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;margin-top:3px;gap:6px}
+  .gain{color:var(--ok)}
+  .scroll{max-height:430px;overflow:auto;padding-right:4px}
+  .empty{color:var(--muted);font-size:14px;padding:14px 0}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+  th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  tbody tr:hover{background:#162137}
+  td.pos{color:var(--ok)}
+  td.neg{color:var(--bad)}
+  .chart{margin-top:6px}
+  .chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;color:var(--muted);font-size:12.5px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+  .fact{background:#0e1728;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .fact .k{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+  .fact .v{font-size:16px;font-weight:600}
+  .close{
+    float:right;background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:9px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;
+  }
+  .close:hover{color:var(--text);border-color:var(--sun-2)}
+  .note{color:var(--muted);font-size:12.5px;margin:12px 0 0}
+  footer{margin-top:26px;color:var(--muted);font-size:12.5px}
+  footer a{color:var(--sky)}
+  .err{background:#3b1116;border:1px solid #7f1d1d;color:#fecaca;padding:16px;border-radius:12px}
+  .tag{font-size:11.5px;color:var(--sun);border:1px solid #4a3a12;background:#241d09;border-radius:6px;padding:1px 7px;margin-left:6px}
+  label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+  label.f input{width:120px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+      GÜNEŞ PUSULASI
+    </div>
+    <h1>GES Açı Hesaplayıcı</h1>
+    <p class="sub">Paneli nasıl yönlendireceğini, hangi açıyla eğeceğini ve motorlu takip sisteminin parasını hak edip etmediğini 81 il için hesaplar.</p>
+    <div class="badges">
+      <span class="badge">81 il · NASA POWER saatlik ışınım (2023)</span>
+      <span class="badge">PVGIS-SARAH2 ile doğrulanmış</span>
+      <span class="badge">EPİAŞ/Kaggle fiyat serisi (2018–2023)</span>
+      <span class="badge">Veri tarihi: 2026-12-14</span>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2>Ulusal üretim profili</h2>
+    <p class="hint">Gerçek saatlik güneş üretimi (2018–2023 ortalaması, veri seti alt kümesi) ve aylık ortalama MWh.</p>
+    <div class="grid2">
+      <div>
+        <div class="chart" id="chartNationalHour"></div>
+      </div>
+      <div>
+        <div class="chart" id="chartNationalMonth"></div>
+      </div>
+    </div>
+    <p class="note" id="nationalCaveat"></p>
+  </section>
+
+  <section class="card">
+    <h2>İl seç</h2>
+    <p class="hint">Bir ile tıkla: optimum eğim, PVGIS karşılaştırması ve 4 montaj tipinin kazancı.</p>
+    <div class="row">
+      <input id="search" type="search" placeholder="İl ara… (örn. Konya, Rize)" autocomplete="off" />
+      <span class="badge" id="countBadge"></span>
+    </div>
+    <div class="prov-grid scroll" id="provGrid"></div>
+  </section>
+
+  <section class="card" id="detailCard" hidden>
+    <button class="close" id="closeDetail">Kapat ✕</button>
+    <h2 id="detailTitle"></h2>
+    <p class="hint" id="detailSub"></p>
+    <div class="facts" id="detailFacts"></div>
+    <div class="grid2">
+      <div>
+        <h3 style="margin:0 0 6px;font-size:14px;color:var(--muted)">Montaj tipi karşılaştırması</h3>
+        <div class="table-wrap">
+          <table id="detailTable">
+            <thead><tr><th>Montaj</th><th>Eğim</th><th>POA kWh/m²</th><th>kWh/kWp</th><th>Kazanç</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin:0 0 6px;font-size:14px;color:var(--muted)">Aylık POA (kWh/m²)</h3>
+        <div class="chart" id="chartProvince"></div>
+      </div>
+    </div>
+    <p class="note" id="detailNote"></p>
+  </section>
+
+  <section class="card" id="calcCard">
+    <h2>Para hesabı</h2>
+    <p class="hint">Seçili ilin yıllık üretimini sistem gücüne ve elektrik fiyatına çevir.</p>
+    <div class="row" style="margin-bottom:14px">
+      <label class="f">Sistem gücü (kWp)<input id="inKwp" type="number" min="0.1" step="0.5" value="10" /></label>
+      <label class="f">Elektrik fiyatı (TL/kWh)<input id="inPrice" type="number" min="0" step="0.1" value="2.9" /></label>
+      <label class="f">Performans oranı (PR)<input id="inPr" type="number" min="0.3" max="1" step="0.01" value="0.8" /></label>
+    </div>
+    <div id="calcOut"></div>
+    <p class="note">Motorlu takip bir <b>para kararıdır</b>: kazanç kWh olarak gerçek, ama panel + motor maliyeti ~1,5–2× ve bakım gerekir. PR, fiyat ve güç varsayımdır — değiştirilebilir.</p>
+  </section>
+
+  <footer>
+    <p><b>Kaynaklar:</b> NASA POWER (saatlik GHI/DNI/DHI, kamuya açık) · PVGIS-SARAH2 (JRC) · GeoNames (CC BY 4.0) · Kaggle “Hourly energy data, Türkiye 2018–2023” (CC BY-SA 4.0). Ayrıntı: <code>DATA_SOURCES.md</code>.</p>
+    <p><b>Bilinen sınırlar:</b> Arazi/ufuk gölgelenmesi modelde yok (PVGIS'te var) — bu yüzden dağlık ve Karadeniz illerinde sapma büyür. NASA POWER ~0,5° çözünürlüklü uydu ürünü; çatı/baca gölgesi yok.</p>
+  </footer>
+</div>
+
+<script>
+/* Veri: public/data/*.json (tools/04_build_index.py ile gömüldü) */
+const DATA = {"generated":"2026-12-14","validation":{"n":81,"tilt_abs_mean":1.46,"tilt_exact_within_2deg":69,"poa_abs_mean_pct":5.3,"poa_abs_median_pct":4.3,"poa_within_5pct":49},"national":{"hours":[0.0,0.0,0.0,0.0,0.0,3.0,34.0,136.0,280.0,391.0,450.0,472.0,474.0,464.0,438.0,383.0,283.0,159.0,55.0,7.0,0.0,0.0,0.0,0.0],"monthly_mwh":[75.0,111.0,126.0,164.0,192.0,215.0,248.0,234.0,214.0,181.0,138.0,113.0],"years":[{"year":2018,"solar_twh":0.06,"total_twh":291.9,"ptf_try_mwh":232.0},{"year":2019,"solar_twh":0.19,"total_twh":290.5,"ptf_try_mwh":260.0},{"year":2020,"solar_twh":0.42,"total_twh":290.9,"ptf_try_mwh":279.0},{"year":2021,"solar_twh":1.55,"total_twh":314.7,"ptf_try_mwh":508.0},{"year":2022,"solar_twh":2.77,"total_twh":311.3,"ptf_try_mwh":2511.0},{"year":2023,"solar_twh":3.84,"total_twh":309.6,"ptf_try_mwh":2189.0}],"ptf_try_mwh_mean":996.0,"source":"Kaggle: Hourly energy data, Türkiye 2018-2023 (EPİAŞ/EXIST), CC BY-SA 4.0","caveat":"Bu veri setindeki 'solar' kolonu, Türkiye toplam güneş üretiminin bir alt kümesini içeriyor: 2022 için 2,8 TWh, resmî toplam ise ~15 TWh. Bu nedenle kolon yalnızca SAATLİK PROFİL ŞEKLİ ve yıllar arası trend için kullanılır; 'güneşin payı %X' gibi bir oran bu veriden TÜRETİLMEZ."},"provinces":[{"plate":1,"name":"Adana","lat":36.985,"lon":35.2881,"ghi_y":1840.0,"dni_y":2002.0,"t2m_mean":20.5,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1556.5,"systems":{"fixed":{"poa":2078.7,"tilt":32,"azimuth":0},"seasonal":{"poa":2169.0,"tilt_summer":16,"tilt_winter":53},"single_axis":{"poa":2420.4},"vertical_axis":{"poa":2522.3},"dual_axis":{"poa":2553.7}},"monthly":{"fixed":[122.8,148.3,156.9,177.2,205.8,202.5,226.8,214.5,200.6,170.1,133.1,120.2],"single_axis":[108.0,145.8,166.4,213.3,265.8,278.0,328.5,278.1,237.0,175.5,121.2,102.9]}},{"plate":2,"name":"Adıyaman","lat":37.75,"lon":38.25,"ghi_y":1783.0,"dni_y":1863.0,"t2m_mean":11.9,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1555.8,"systems":{"fixed":{"poa":1964.6,"tilt":31,"azimuth":0},"seasonal":{"poa":2050.4,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2333.5},"vertical_axis":{"poa":2393.6},"dual_axis":{"poa":2427.5}},"monthly":{"fixed":[122.3,122.1,129.5,166.2,193.4,205.0,229.5,217.2,196.5,158.1,116.9,107.8],"single_axis":[112.9,127.2,136.1,199.1,245.8,281.3,336.5,288.4,233.9,163.7,110.9,97.9]}},{"plate":3,"name":"Afyonkarahisar","lat":38.75,"lon":30.6667,"ghi_y":1662.0,"dni_y":1732.0,"t2m_mean":11.4,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1492.2,"systems":{"fixed":{"poa":1878.0,"tilt":33,"azimuth":0},"seasonal":{"poa":1956.7,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2185.5},"vertical_axis":{"poa":2278.5},"dual_axis":{"poa":2306.0}},"monthly":{"fixed":[126.6,124.7,125.6,132.5,148.8,172.7,228.8,221.6,203.0,173.0,108.8,112.1],"single_axis":[110.3,123.9,135.8,152.8,178.9,233.1,340.6,295.0,241.2,178.1,100.3,95.6]}},{"plate":4,"name":"Aksaray","lat":38.365,"lon":34.0142,"ghi_y":1748.0,"dni_y":1896.0,"t2m_mean":13.6,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1567.9,"systems":{"fixed":{"poa":1989.0,"tilt":33,"azimuth":0},"seasonal":{"poa":2074.1,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":2327.7},"vertical_axis":{"poa":2430.9},"dual_axis":{"poa":2462.9}},"monthly":{"fixed":[143.0,109.3,129.4,161.6,173.1,173.5,229.5,231.3,214.7,172.4,120.6,130.6],"single_axis":[124.1,106.6,137.9,188.3,218.9,235.4,346.6,316.4,255.6,178.4,109.7,109.8]}},{"plate":5,"name":"Amasya","lat":40.7262,"lon":35.8867,"ghi_y":1578.0,"dni_y":1613.0,"t2m_mean":12.4,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1364.2,"systems":{"fixed":{"poa":1785.4,"tilt":32,"azimuth":0},"seasonal":{"poa":1853.4,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":2069.3},"vertical_axis":{"poa":2152.6},"dual_axis":{"poa":2174.9}},"monthly":{"fixed":[120.0,95.6,109.0,136.2,168.0,171.9,225.8,225.3,194.8,138.9,105.3,94.7],"single_axis":[102.7,92.8,114.2,154.2,203.8,226.4,328.2,303.7,228.2,142.0,93.6,79.6]}},{"plate":6,"name":"Ankara","lat":39.9206,"lon":32.854,"ghi_y":1666.0,"dni_y":1736.0,"t2m_mean":11.7,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1466.5,"systems":{"fixed":{"poa":1877.7,"tilt":33,"azimuth":0},"seasonal":{"poa":1952.1,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":2182.4},"vertical_axis":{"poa":2280.5},"dual_axis":{"poa":2302.7}},"monthly":{"fixed":[123.5,107.9,117.7,145.4,166.6,179.9,226.7,227.2,201.1,163.8,105.0,112.9],"single_axis":[106.3,104.4,127.0,167.7,203.2,241.5,333.9,303.8,238.0,166.9,95.0,94.7]}},{"plate":7,"name":"Antalya","lat":36.7698,"lon":31.9021,"ghi_y":1855.0,"dni_y":2113.0,"t2m_mean":13.0,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":30,"pvgis_ey_kwh_kwp":1553.2,"systems":{"fixed":{"poa":2122.4,"tilt":32,"azimuth":0},"seasonal":{"poa":2216.9,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2483.7},"vertical_axis":{"poa":2586.0},"dual_axis":{"poa":2635.6}},"monthly":{"fixed":[129.2,160.3,166.2,185.1,184.2,203.5,231.7,216.5,206.2,184.7,129.6,125.1],"single_axis":[114.3,160.0,180.6,226.1,231.5,286.0,340.0,283.2,244.1,190.3,118.8,108.8]}},{"plate":8,"name":"Ardahan","lat":41.0833,"lon":42.8333,"ghi_y":1392.0,"dni_y":1192.0,"t2m_mean":5.0,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1250.8,"systems":{"fixed":{"poa":1531.2,"tilt":33,"azimuth":0},"seasonal":{"poa":1586.9,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1738.1},"vertical_axis":{"poa":1812.4},"dual_axis":{"poa":1792.8}},"monthly":{"fixed":[108.6,84.7,96.8,127.2,140.0,144.3,179.7,191.5,157.5,130.4,88.1,82.3],"single_axis":[97.6,81.8,101.3,147.2,171.6,181.5,242.4,242.1,179.4,137.2,84.1,71.8]}},{"plate":9,"name":"Artvin","lat":41.1667,"lon":41.8333,"ghi_y":1311.0,"dni_y":1147.0,"t2m_mean":7.1,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":24,"pvgis_ey_kwh_kwp":1039.7,"systems":{"fixed":{"poa":1450.7,"tilt":33,"azimuth":0},"seasonal":{"poa":1505.0,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1658.7},"vertical_axis":{"poa":1724.2},"dual_axis":{"poa":1708.9}},"monthly":{"fixed":[106.5,73.1,82.3,131.1,138.9,145.6,175.8,170.7,145.2,127.5,80.9,73.1],"single_axis":[94.6,71.8,88.3,151.0,172.7,184.7,241.6,214.4,166.4,132.7,76.4,64.1]}},{"plate":10,"name":"Aydın","lat":37.75,"lon":28.0,"ghi_y":1745.0,"dni_y":1927.0,"t2m_mean":16.5,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1604.9,"systems":{"fixed":{"poa":1970.4,"tilt":32,"azimuth":0},"seasonal":{"poa":2058.2,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2343.8},"vertical_axis":{"poa":2415.2},"dual_axis":{"poa":2471.6}},"monthly":{"fixed":[125.6,152.4,148.3,149.6,161.7,182.5,234.2,221.9,196.9,175.8,112.7,108.6],"single_axis":[111.5,154.0,165.4,182.2,199.3,254.3,353.3,301.6,235.5,184.3,106.4,96.1]}},{"plate":11,"name":"Ağrı","lat":39.6667,"lon":43.1667,"ghi_y":1644.0,"dni_y":1527.0,"t2m_mean":6.8,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1353.0,"systems":{"fixed":{"poa":1832.4,"tilt":33,"azimuth":0},"seasonal":{"poa":1907.0,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2108.6},"vertical_axis":{"poa":2200.6},"dual_axis":{"poa":2178.7}},"monthly":{"fixed":[122.1,138.7,126.2,124.7,158.6,186.1,217.5,212.4,181.9,144.2,104.4,115.7],"single_axis":[112.7,137.3,129.5,141.8,197.9,248.1,306.1,276.0,210.9,150.5,98.0,99.9]}},{"plate":12,"name":"Balıkesir","lat":39.75,"lon":28.0,"ghi_y":1542.0,"dni_y":1606.0,"t2m_mean":15.8,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1451.1,"systems":{"fixed":{"poa":1741.4,"tilt":32,"azimuth":0},"seasonal":{"poa":1811.8,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":2034.5},"vertical_axis":{"poa":2109.2},"dual_axis":{"poa":2140.6}},"monthly":{"fixed":[99.1,110.9,111.3,123.4,137.5,175.7,230.8,207.0,189.7,159.4,94.4,102.0],"single_axis":[85.5,109.8,121.1,144.6,162.9,239.2,339.4,272.0,222.3,164.7,86.7,86.4]}},{"plate":13,"name":"Bartın","lat":41.5833,"lon":32.5,"ghi_y":1465.0,"dni_y":1550.0,"t2m_mean":12.9,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1278.5,"systems":{"fixed":{"poa":1671.8,"tilt":33,"azimuth":0},"seasonal":{"poa":1732.0,"tilt_summer":19,"tilt_winter":55},"single_axis":{"poa":1951.5},"vertical_axis":{"poa":2034.3},"dual_axis":{"poa":2059.9}},"monthly":{"fixed":[106.5,82.6,95.9,126.1,144.7,173.7,215.1,215.0,193.9,144.2,81.4,92.8],"single_axis":[89.8,81.0,103.8,142.0,175.1,238.0,310.4,285.0,229.2,147.1,73.3,76.6]}},{"plate":14,"name":"Batman","lat":38.0,"lon":41.3333,"ghi_y":1697.0,"dni_y":1766.0,"t2m_mean":17.2,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1479.4,"systems":{"fixed":{"poa":1872.4,"tilt":31,"azimuth":0},"seasonal":{"poa":1954.8,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2241.1},"vertical_axis":{"poa":2287.1},"dual_axis":{"poa":2326.1}},"monthly":{"fixed":[122.2,114.7,95.6,134.7,178.3,203.8,231.0,222.0,199.9,151.3,112.5,106.3],"single_axis":[114.2,117.7,99.7,157.7,227.8,281.5,338.2,298.6,239.6,162.0,107.7,96.4]}},{"plate":15,"name":"Bayburt","lat":40.2594,"lon":40.2262,"ghi_y":1458.0,"dni_y":1290.0,"t2m_mean":4.8,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1379.6,"systems":{"fixed":{"poa":1608.2,"tilt":32,"azimuth":0},"seasonal":{"poa":1664.4,"tilt_summer":17,"tilt_winter":52},"single_axis":{"poa":1849.2},"vertical_axis":{"poa":1910.4},"dual_axis":{"poa":1899.6}},"monthly":{"fixed":[104.0,120.0,97.0,120.0,141.4,150.2,200.0,198.3,170.7,142.1,84.0,80.5],"single_axis":[94.8,118.7,102.7,137.8,172.5,193.2,278.2,254.7,194.8,149.1,80.8,71.9]}},{"plate":16,"name":"Bilecik","lat":40.0,"lon":30.1667,"ghi_y":1434.0,"dni_y":1461.0,"t2m_mean":13.0,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":30,"pvgis_ey_kwh_kwp":1350.4,"systems":{"fixed":{"poa":1624.9,"tilt":32,"azimuth":0},"seasonal":{"poa":1686.0,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":1888.0},"vertical_axis":{"poa":1956.7},"dual_axis":{"poa":1984.8}},"monthly":{"fixed":[99.0,94.2,97.2,118.0,126.9,162.4,211.4,201.5,183.7,145.8,85.7,99.1],"single_axis":[85.6,92.5,105.1,135.3,151.8,217.1,306.5,264.9,216.7,150.8,78.6,83.1]}},{"plate":17,"name":"Bingöl","lat":39.0833,"lon":40.8333,"ghi_y":1670.0,"dni_y":1667.0,"t2m_mean":9.6,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":25,"pvgis_ey_kwh_kwp":1211.3,"systems":{"fixed":{"poa":1855.9,"tilt":32,"azimuth":0},"seasonal":{"poa":1932.0,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":2192.1},"vertical_axis":{"poa":2256.6},"dual_axis":{"poa":2265.2}},"monthly":{"fixed":[127.2,146.0,98.4,124.2,164.4,192.3,228.1,221.6,202.0,153.0,98.5,100.2],"single_axis":[118.5,145.9,101.8,145.0,206.1,262.4,330.7,295.4,240.2,161.9,93.8,90.4]}},{"plate":18,"name":"Bitlis","lat":38.342,"lon":42.3913,"ghi_y":1721.0,"dni_y":1723.0,"t2m_mean":10.4,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":29,"pvgis_ey_kwh_kwp":1347.4,"systems":{"fixed":{"poa":1889.0,"tilt":32,"azimuth":0},"seasonal":{"poa":1968.7,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2255.8},"vertical_axis":{"poa":2314.7},"dual_axis":{"poa":2324.3}},"monthly":{"fixed":[122.0,115.0,122.0,139.9,171.2,201.9,227.0,221.7,192.4,148.3,113.2,114.5],"single_axis":[114.3,116.3,125.2,164.2,220.7,284.8,331.2,299.0,232.7,157.6,107.5,102.2]}},{"plate":19,"name":"Bolu","lat":40.6413,"lon":31.5822,"ghi_y":1483.0,"dni_y":1524.0,"t2m_mean":9.7,"tilt_opt":34,"azimuth_opt":0,"pvgis_tilt":28,"pvgis_ey_kwh_kwp":1242.9,"systems":{"fixed":{"poa":1686.2,"tilt":34,"azimuth":0},"seasonal":{"poa":1750.4,"tilt_summer":18,"tilt_winter":55},"single_axis":{"poa":1953.5},"vertical_axis":{"poa":2048.8},"dual_axis":{"poa":2063.0}},"monthly":{"fixed":[115.9,94.0,100.6,121.8,133.5,161.4,213.0,215.8,188.8,152.5,84.3,104.7],"single_axis":[97.5,90.9,107.6,139.7,160.6,218.7,309.9,287.4,223.3,156.1,75.8,86.1]}},{"plate":20,"name":"Burdur","lat":37.5,"lon":30.0,"ghi_y":1720.0,"dni_y":1870.0,"t2m_mean":13.0,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1619.5,"systems":{"fixed":{"poa":1953.4,"tilt":33,"azimuth":0},"seasonal":{"poa":2040.2,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2297.4},"vertical_axis":{"poa":2389.5},"dual_axis":{"poa":2426.8}},"monthly":{"fixed":[131.8,146.6,134.1,147.7,148.2,175.4,230.8,221.1,202.3,181.4,115.6,118.4],"single_axis":[116.4,147.0,147.5,176.8,183.6,242.7,347.1,297.4,241.4,187.5,106.8,103.3]}},{"plate":21,"name":"Bursa","lat":40.142,"lon":29.1567,"ghi_y":1461.0,"dni_y":1508.0,"t2m_mean":12.0,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":25,"pvgis_ey_kwh_kwp":1163.0,"systems":{"fixed":{"poa":1646.3,"tilt":32,"azimuth":0},"seasonal":{"poa":1707.9,"tilt_summer":17,"tilt_winter":53},"single_axis":{"poa":1933.5},"vertical_axis":{"poa":1995.2},"dual_axis":{"poa":2026.9}},"monthly":{"fixed":[92.4,93.3,100.9,122.6,138.9,173.0,217.1,197.4,184.1,148.0,86.4,92.1],"single_axis":[80.8,93.8,111.9,140.6,168.2,233.2,315.6,260.2,217.9,153.7,80.0,77.7]}},{"plate":22,"name":"Denizli","lat":37.8402,"lon":29.0698,"ghi_y":1716.0,"dni_y":1854.0,"t2m_mean":15.0,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1522.5,"systems":{"fixed":{"poa":1942.6,"tilt":33,"azimuth":0},"seasonal":{"poa":2027.8,"tilt_summer":16,"tilt_winter":53},"single_axis":{"poa":2284.8},"vertical_axis":{"poa":2374.3},"dual_axis":{"poa":2412.2}},"monthly":{"fixed":[130.5,133.0,140.5,146.7,152.1,176.3,230.4,219.2,200.4,178.2,117.8,117.3],"single_axis":[114.8,136.2,154.4,174.7,187.2,243.3,346.1,293.3,238.0,184.6,109.5,102.7]}},{"plate":23,"name":"Diyarbakır","lat":37.9615,"lon":40.2319,"ghi_y":1787.0,"dni_y":1847.0,"t2m_mean":16.5,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1497.2,"systems":{"fixed":{"poa":1959.7,"tilt":32,"azimuth":0},"seasonal":{"poa":2045.3,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2327.9},"vertical_axis":{"poa":2397.4},"dual_axis":{"poa":2420.9}},"monthly":{"fixed":[129.4,128.1,127.4,169.9,190.0,201.4,226.1,215.2,195.7,157.5,113.5,105.5],"single_axis":[118.7,134.1,136.1,205.3,245.3,278.9,328.6,283.9,230.5,163.4,108.0,95.1]}},{"plate":24,"name":"Düzce","lat":40.8333,"lon":31.1667,"ghi_y":1483.0,"dni_y":1524.0,"t2m_mean":13.9,"tilt_opt":34,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1211.3,"systems":{"fixed":{"poa":1686.3,"tilt":34,"azimuth":0},"seasonal":{"poa":1750.5,"tilt_summer":18,"tilt_winter":55},"single_axis":{"poa":1952.3},"vertical_axis":{"poa":2048.6},"dual_axis":{"poa":2062.8}},"monthly":{"fixed":[115.8,93.9,100.6,121.7,133.6,161.5,213.2,216.0,188.8,152.4,84.3,104.6],"single_axis":[97.3,90.9,107.5,139.7,160.6,218.6,309.7,287.2,223.1,156.0,75.7,85.9]}},{"plate":25,"name":"Edirne","lat":41.25,"lon":26.6667,"ghi_y":1516.0,"dni_y":1510.0,"t2m_mean":15.8,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1399.6,"systems":{"fixed":{"poa":1708.6,"tilt":33,"azimuth":0},"seasonal":{"poa":1775.0,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1973.1},"vertical_axis":{"poa":2061.7},"dual_axis":{"poa":2071.7}},"monthly":{"fixed":[67.2,121.5,132.9,135.1,144.9,189.5,213.8,201.4,164.7,151.1,98.4,88.3],"single_axis":[57.5,115.2,145.4,154.8,174.6,257.6,302.1,261.2,190.5,153.2,87.6,73.5]}},{"plate":26,"name":"Elâzığ","lat":38.737,"lon":39.1773,"ghi_y":1747.0,"dni_y":1884.0,"t2m_mean":13.9,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1488.1,"systems":{"fixed":{"poa":1924.0,"tilt":31,"azimuth":0},"seasonal":{"poa":2002.3,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":2333.4},"vertical_axis":{"poa":2371.1},"dual_axis":{"poa":2421.7}},"monthly":{"fixed":[105.5,117.7,112.3,154.5,186.9,207.5,235.2,225.9,209.0,157.8,110.1,101.5],"single_axis":[98.5,122.0,117.9,183.4,241.6,287.7,350.5,308.0,256.6,169.0,105.6,92.6]}},{"plate":27,"name":"Erzincan","lat":39.75,"lon":39.5,"ghi_y":1635.0,"dni_y":1667.0,"t2m_mean":7.1,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1432.6,"systems":{"fixed":{"poa":1825.0,"tilt":32,"azimuth":0},"seasonal":{"poa":1894.0,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":2160.5},"vertical_axis":{"poa":2223.0},"dual_axis":{"poa":2237.1}},"monthly":{"fixed":[118.5,137.3,99.4,130.9,161.9,186.5,227.6,225.4,208.3,146.8,92.7,89.9],"single_axis":[109.6,136.1,102.1,149.8,201.5,250.1,332.4,304.5,250.4,154.5,88.4,81.2]}},{"plate":28,"name":"Erzurum","lat":40.0,"lon":41.5,"ghi_y":1539.0,"dni_y":1439.0,"t2m_mean":5.4,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1347.7,"systems":{"fixed":{"poa":1721.0,"tilt":33,"azimuth":0},"seasonal":{"poa":1785.3,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1983.1},"vertical_axis":{"poa":2063.7},"dual_axis":{"poa":2049.5}},"monthly":{"fixed":[117.0,134.3,94.9,121.0,150.0,162.2,210.3,211.9,187.2,149.6,92.8,89.7],"single_axis":[105.7,131.0,99.6,139.7,184.4,211.9,294.9,275.3,216.0,157.6,88.4,78.8]}},{"plate":29,"name":"Eskişehir","lat":39.6667,"lon":31.1667,"ghi_y":1648.0,"dni_y":1677.0,"t2m_mean":12.5,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1458.1,"systems":{"fixed":{"poa":1851.0,"tilt":33,"azimuth":0},"seasonal":{"poa":1923.6,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":2148.4},"vertical_axis":{"poa":2241.6},"dual_axis":{"poa":2257.2}},"monthly":{"fixed":[116.8,115.0,116.6,137.5,166.3,182.4,224.2,222.3,197.4,160.6,102.0,109.9],"single_axis":[100.8,111.8,126.1,158.5,200.9,244.6,328.9,295.4,232.9,164.1,92.1,92.2]}},{"plate":30,"name":"Gaziantep","lat":37.0833,"lon":37.3333,"ghi_y":1789.0,"dni_y":1935.0,"t2m_mean":16.9,"tilt_opt":30,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1577.2,"systems":{"fixed":{"poa":2001.4,"tilt":30,"azimuth":0},"seasonal":{"poa":2090.0,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2372.7},"vertical_axis":{"poa":2428.9},"dual_axis":{"poa":2485.9}},"monthly":{"fixed":[119.8,130.9,124.6,160.7,191.7,206.7,238.1,226.0,207.6,162.5,119.9,113.1],"single_axis":[106.7,132.6,130.3,189.9,247.6,285.7,352.3,302.4,246.6,167.7,111.4,99.4]}},{"plate":31,"name":"Giresun","lat":40.5,"lon":38.5,"ghi_y":1423.0,"dni_y":1401.0,"t2m_mean":6.5,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1349.9,"systems":{"fixed":{"poa":1588.4,"tilt":33,"azimuth":0},"seasonal":{"poa":1649.6,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1868.0},"vertical_axis":{"poa":1930.4},"dual_axis":{"poa":1944.1}},"monthly":{"fixed":[114.9,106.8,89.3,110.8,142.5,150.8,197.1,200.0,174.0,135.3,89.5,77.4],"single_axis":[102.8,105.8,94.6,129.9,178.6,198.8,288.7,269.2,204.5,141.6,83.8,69.7]}},{"plate":32,"name":"Gümüşhane","lat":40.25,"lon":39.5833,"ghi_y":1450.0,"dni_y":1364.0,"t2m_mean":6.7,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1370.4,"systems":{"fixed":{"poa":1619.7,"tilt":32,"azimuth":0},"seasonal":{"poa":1680.1,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1877.2},"vertical_axis":{"poa":1939.0},"dual_axis":{"poa":1941.6}},"monthly":{"fixed":[113.9,113.5,93.9,115.7,147.6,153.0,201.2,203.0,175.9,138.0,86.5,77.5],"single_axis":[102.9,111.3,99.3,134.6,182.3,194.6,287.1,265.6,203.2,143.8,82.9,69.6]}},{"plate":33,"name":"Hakkari","lat":37.5833,"lon":44.1667,"ghi_y":1759.0,"dni_y":1703.0,"t2m_mean":8.9,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":28,"pvgis_ey_kwh_kwp":1438.3,"systems":{"fixed":{"poa":1925.7,"tilt":31,"azimuth":0},"seasonal":{"poa":2004.9,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2276.6},"vertical_axis":{"poa":2330.5},"dual_axis":{"poa":2336.2}},"monthly":{"fixed":[111.9,145.9,124.3,150.3,180.8,210.3,221.6,212.2,194.5,144.7,109.3,119.9],"single_axis":[106.7,153.4,134.8,183.8,232.1,294.0,305.6,275.8,227.5,148.1,105.3,109.4]}},{"plate":34,"name":"Hatay","lat":36.5,"lon":36.25,"ghi_y":1827.0,"dni_y":2009.0,"t2m_mean":19.2,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":30,"pvgis_ey_kwh_kwp":1547.0,"systems":{"fixed":{"poa":2050.2,"tilt":31,"azimuth":0},"seasonal":{"poa":2142.7,"tilt_summer":15,"tilt_winter":52},"single_axis":{"poa":2442.8},"vertical_axis":{"poa":2507.0},"dual_axis":{"poa":2563.5}},"monthly":{"fixed":[123.3,144.6,145.5,171.2,196.2,202.9,229.6,216.7,204.6,170.5,131.3,113.9],"single_axis":[111.1,147.9,155.7,207.3,254.8,284.9,341.4,289.6,247.7,179.5,122.4,100.6]}},{"plate":35,"name":"Isparta","lat":38.0,"lon":31.0,"ghi_y":1692.0,"dni_y":1816.0,"t2m_mean":11.7,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":30,"pvgis_ey_kwh_kwp":1524.5,"systems":{"fixed":{"poa":1921.5,"tilt":33,"azimuth":0},"seasonal":{"poa":2005.0,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2250.0},"vertical_axis":{"poa":2344.3},"dual_axis":{"poa":2377.9}},"monthly":{"fixed":[137.7,114.4,129.5,140.7,157.2,173.8,227.2,224.8,204.2,171.2,119.2,121.6],"single_axis":[120.8,115.3,141.2,165.4,193.4,236.5,340.2,303.1,244.4,176.8,109.1,103.8]}},{"plate":36,"name":"Iğdır","lat":39.9167,"lon":44.0,"ghi_y":1651.0,"dni_y":1604.0,"t2m_mean":12.3,"tilt_opt":34,"azimuth_opt":0,"pvgis_tilt":34,"pvgis_ey_kwh_kwp":1362.3,"systems":{"fixed":{"poa":1855.8,"tilt":34,"azimuth":0},"seasonal":{"poa":1933.9,"tilt_summer":18,"tilt_winter":55},"single_axis":{"poa":2115.9},"vertical_axis":{"poa":2231.8},"dual_axis":{"poa":2213.2}},"monthly":{"fixed":[124.9,125.0,127.5,141.2,162.0,181.7,211.5,213.4,177.9,148.6,121.1,121.1],"single_axis":[113.0,122.6,133.8,162.2,198.5,240.3,292.8,279.8,205.4,151.9,111.5,104.1]}},{"plate":37,"name":"Kahramanmaraş","lat":38.0,"lon":37.0,"ghi_y":1760.0,"dni_y":1880.0,"t2m_mean":11.2,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":29,"pvgis_ey_kwh_kwp":1433.4,"systems":{"fixed":{"poa":1980.5,"tilt":31,"azimuth":0},"seasonal":{"poa":2062.3,"tilt_summer":16,"tilt_winter":53},"single_axis":{"poa":2347.4},"vertical_axis":{"poa":2412.9},"dual_axis":{"poa":2452.6}},"monthly":{"fixed":[110.4,145.2,110.6,147.2,188.9,193.4,238.4,232.7,218.4,161.5,119.9,113.8],"single_axis":[98.1,141.3,116.2,171.9,243.4,264.8,354.9,316.8,263.3,168.8,110.5,97.4]}},{"plate":38,"name":"Karabük","lat":41.25,"lon":32.5,"ghi_y":1465.0,"dni_y":1550.0,"t2m_mean":12.9,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1316.3,"systems":{"fixed":{"poa":1671.1,"tilt":33,"azimuth":0},"seasonal":{"poa":1731.3,"tilt_summer":19,"tilt_winter":55},"single_axis":{"poa":1953.9},"vertical_axis":{"poa":2034.7},"dual_axis":{"poa":2060.3}},"monthly":{"fixed":[106.6,82.6,95.9,126.0,144.5,173.4,214.7,214.7,193.9,144.3,81.5,92.9],"single_axis":[90.1,81.1,103.9,142.2,175.2,238.1,310.6,285.3,229.6,147.4,73.5,76.8]}},{"plate":39,"name":"Karaman","lat":37.0833,"lon":33.25,"ghi_y":1827.0,"dni_y":1995.0,"t2m_mean":11.8,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":30,"pvgis_ey_kwh_kwp":1558.2,"systems":{"fixed":{"poa":2072.4,"tilt":32,"azimuth":0},"seasonal":{"poa":2162.9,"tilt_summer":16,"tilt_winter":53},"single_axis":{"poa":2440.1},"vertical_axis":{"poa":2528.4},"dual_axis":{"poa":2569.2}},"monthly":{"fixed":[135.2,123.9,149.1,174.3,182.4,190.8,230.1,227.5,208.4,179.8,130.2,140.6],"single_axis":[120.2,124.5,162.1,208.0,232.4,261.2,344.4,308.3,250.2,187.5,120.8,120.6]}},{"plate":40,"name":"Kars","lat":40.4167,"lon":43.0833,"ghi_y":1609.0,"dni_y":1499.0,"t2m_mean":6.5,"tilt_opt":34,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1275.9,"systems":{"fixed":{"poa":1796.6,"tilt":34,"azimuth":0},"seasonal":{"poa":1867.2,"tilt_summer":18,"tilt_winter":55},"single_axis":{"poa":2045.1},"vertical_axis":{"poa":2152.2},"dual_axis":{"poa":2127.1}},"monthly":{"fixed":[117.2,134.2,116.7,130.8,155.4,172.1,211.2,209.8,181.3,150.4,107.4,110.0],"single_axis":[104.9,131.8,121.1,148.2,189.7,222.7,293.9,274.9,208.6,155.6,100.2,93.5]}},{"plate":41,"name":"Kastamonu","lat":41.5,"lon":33.6667,"ghi_y":1478.0,"dni_y":1502.0,"t2m_mean":10.3,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1313.6,"systems":{"fixed":{"poa":1680.2,"tilt":33,"azimuth":0},"seasonal":{"poa":1739.1,"tilt_summer":19,"tilt_winter":54},"single_axis":{"poa":1946.9},"vertical_axis":{"poa":2031.6},"dual_axis":{"poa":2045.3}},"monthly":{"fixed":[114.8,85.0,99.2,126.4,145.6,170.8,217.9,218.9,190.5,140.7,83.1,87.4],"single_axis":[96.5,81.6,104.1,140.6,173.4,230.4,313.7,293.8,223.3,142.6,74.3,72.6]}},{"plate":42,"name":"Kayseri","lat":38.737,"lon":35.4968,"ghi_y":1767.0,"dni_y":1919.0,"t2m_mean":10.1,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1441.4,"systems":{"fixed":{"poa":2018.1,"tilt":33,"azimuth":0},"seasonal":{"poa":2103.5,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":2357.6},"vertical_axis":{"poa":2465.1},"dual_axis":{"poa":2490.0}},"monthly":{"fixed":[138.7,139.5,128.8,156.3,181.7,174.1,230.9,231.6,218.9,172.1,123.6,122.1],"single_axis":[120.3,135.2,136.0,181.2,230.3,233.9,348.0,318.8,261.2,177.8,112.2,102.8]}},{"plate":43,"name":"Kilis","lat":36.73,"lon":37.14,"ghi_y":1869.0,"dni_y":2023.0,"t2m_mean":18.4,"tilt_opt":30,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1576.7,"systems":{"fixed":{"poa":2073.4,"tilt":30,"azimuth":0},"seasonal":{"poa":2165.1,"tilt_summer":15,"tilt_winter":52},"single_axis":{"poa":2469.5},"vertical_axis":{"poa":2523.3},"dual_axis":{"poa":2583.8}},"monthly":{"fixed":[119.8,146.1,147.7,176.7,203.1,211.7,232.9,223.2,202.1,167.7,132.3,110.0],"single_axis":[107.4,148.9,156.0,213.1,263.5,297.4,345.4,299.7,242.3,174.8,123.1,97.9]}},{"plate":44,"name":"Kocaeli","lat":40.9167,"lon":29.9167,"ghi_y":1461.0,"dni_y":1508.0,"t2m_mean":14.8,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1256.4,"systems":{"fixed":{"poa":1647.7,"tilt":33,"azimuth":0},"seasonal":{"poa":1709.2,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1928.1},"vertical_axis":{"poa":2003.4},"dual_axis":{"poa":2026.2}},"monthly":{"fixed":[92.9,93.6,100.9,122.5,138.6,172.7,217.0,197.3,184.4,148.5,86.8,92.6],"single_axis":[80.3,93.4,111.6,140.4,168.0,233.0,315.1,259.6,217.2,152.9,79.6,77.1]}},{"plate":45,"name":"Konya","lat":38.1667,"lon":32.5,"ghi_y":1716.0,"dni_y":1812.0,"t2m_mean":12.4,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1513.5,"systems":{"fixed":{"poa":1935.5,"tilt":32,"azimuth":0},"seasonal":{"poa":2016.4,"tilt_summer":16,"tilt_winter":53},"single_axis":{"poa":2263.7},"vertical_axis":{"poa":2348.0},"dual_axis":{"poa":2384.0}},"monthly":{"fixed":[133.0,103.0,128.9,146.8,166.9,180.8,229.4,227.9,205.6,172.0,118.7,122.6],"single_axis":[117.2,103.1,139.5,170.8,205.6,244.1,341.0,307.8,244.9,177.0,108.5,104.1]}},{"plate":46,"name":"Kütahya","lat":39.25,"lon":29.5,"ghi_y":1548.0,"dni_y":1573.0,"t2m_mean":12.6,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1449.7,"systems":{"fixed":{"poa":1742.0,"tilt":32,"azimuth":0},"seasonal":{"poa":1811.3,"tilt_summer":16,"tilt_winter":53},"single_axis":{"poa":2026.1},"vertical_axis":{"poa":2099.0},"dual_axis":{"poa":2128.4}},"monthly":{"fixed":[108.5,110.8,109.0,119.5,141.2,171.4,224.2,212.7,188.8,160.4,88.7,106.7],"single_axis":[94.5,109.4,117.0,137.3,168.7,228.6,330.6,279.1,222.2,165.8,82.6,90.4]}},{"plate":47,"name":"Kırklareli","lat":41.6667,"lon":27.5,"ghi_y":1515.0,"dni_y":1536.0,"t2m_mean":15.2,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1393.8,"systems":{"fixed":{"poa":1701.4,"tilt":33,"azimuth":0},"seasonal":{"poa":1765.2,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1986.3},"vertical_axis":{"poa":2069.0},"dual_axis":{"poa":2081.3}},"monthly":{"fixed":[73.2,117.1,121.9,132.1,149.9,187.2,219.3,206.6,169.7,152.9,90.8,80.6],"single_axis":[62.8,112.4,132.4,150.6,183.1,259.3,313.9,271.3,197.1,155.4,80.7,67.3]}},{"plate":48,"name":"Kırıkkale","lat":39.8333,"lon":33.75,"ghi_y":1671.0,"dni_y":1765.0,"t2m_mean":12.7,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1419.9,"systems":{"fixed":{"poa":1889.5,"tilt":33,"azimuth":0},"seasonal":{"poa":1963.4,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":2204.8},"vertical_axis":{"poa":2301.7},"dual_axis":{"poa":2324.8}},"monthly":{"fixed":[121.8,106.7,117.6,153.0,168.1,176.5,229.1,231.2,204.4,161.0,108.6,111.6],"single_axis":[105.4,102.7,125.5,175.4,206.8,237.7,339.8,312.8,243.3,165.0,97.4,93.2]}},{"plate":49,"name":"Kırşehir","lat":39.3333,"lon":34.1667,"ghi_y":1678.0,"dni_y":1792.0,"t2m_mean":12.1,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1477.0,"systems":{"fixed":{"poa":1908.0,"tilt":33,"azimuth":0},"seasonal":{"poa":1986.0,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":2224.5},"vertical_axis":{"poa":2325.2},"dual_axis":{"poa":2349.9}},"monthly":{"fixed":[131.6,101.1,118.3,150.0,172.5,172.9,229.5,231.6,209.7,158.7,116.4,115.7],"single_axis":[113.0,98.1,126.3,171.0,213.1,235.5,341.3,314.8,249.1,162.3,103.7,96.3]}},{"plate":50,"name":"Malatya","lat":38.5,"lon":38.0,"ghi_y":1745.0,"dni_y":1860.0,"t2m_mean":14.1,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1513.0,"systems":{"fixed":{"poa":1927.8,"tilt":31,"azimuth":0},"seasonal":{"poa":2003.1,"tilt_summer":17,"tilt_winter":53},"single_axis":{"poa":2323.3},"vertical_axis":{"poa":2365.6},"dual_axis":{"poa":2408.6}},"monthly":{"fixed":[88.6,131.6,114.8,154.6,186.4,203.5,236.9,227.1,210.3,159.6,112.3,102.1],"single_axis":[82.2,135.3,119.7,179.2,238.2,276.5,354.1,310.5,258.0,169.7,107.2,93.0]}},{"plate":51,"name":"Manisa","lat":38.8333,"lon":28.1667,"ghi_y":1694.0,"dni_y":1847.0,"t2m_mean":15.1,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":34,"pvgis_ey_kwh_kwp":1554.1,"systems":{"fixed":{"poa":1922.2,"tilt":33,"azimuth":0},"seasonal":{"poa":2004.7,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2260.7},"vertical_axis":{"poa":2353.5},"dual_axis":{"poa":2389.0}},"monthly":{"fixed":[116.6,142.9,138.6,138.7,161.8,181.4,231.6,221.9,198.6,174.5,102.6,113.0],"single_axis":[100.6,141.8,150.9,163.6,197.0,253.3,345.5,300.4,236.1,181.5,94.4,95.6]}},{"plate":52,"name":"Mardin","lat":37.3177,"lon":40.7153,"ghi_y":1787.0,"dni_y":1847.0,"t2m_mean":16.6,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1552.8,"systems":{"fixed":{"poa":1955.8,"tilt":31,"azimuth":0},"seasonal":{"poa":2041.3,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2334.4},"vertical_axis":{"poa":2386.0},"dual_axis":{"poa":2421.3}},"monthly":{"fixed":[128.4,127.4,127.2,169.9,190.2,201.7,226.3,215.1,195.2,156.8,112.8,104.8],"single_axis":[119.5,134.8,136.5,205.7,245.6,279.2,329.0,284.5,231.2,164.1,108.6,95.7]}},{"plate":53,"name":"Mersin","lat":36.862,"lon":34.6509,"ghi_y":1819.0,"dni_y":1988.0,"t2m_mean":13.3,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1646.1,"systems":{"fixed":{"poa":2058.5,"tilt":32,"azimuth":0},"seasonal":{"poa":2150.2,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2406.0},"vertical_axis":{"poa":2503.5},"dual_axis":{"poa":2538.9}},"monthly":{"fixed":[128.3,144.1,151.0,179.3,194.8,195.3,228.1,212.0,196.8,169.3,132.6,126.9],"single_axis":[113.8,141.7,162.1,217.9,249.1,271.2,332.6,277.3,233.1,175.1,122.2,109.7]}},{"plate":54,"name":"Muğla","lat":37.2303,"lon":28.3557,"ghi_y":1745.0,"dni_y":1927.0,"t2m_mean":18.9,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1588.0,"systems":{"fixed":{"poa":1969.5,"tilt":32,"azimuth":0},"seasonal":{"poa":2057.0,"tilt_summer":15,"tilt_winter":52},"single_axis":{"poa":2348.1},"vertical_axis":{"poa":2416.1},"dual_axis":{"poa":2472.1}},"monthly":{"fixed":[125.9,152.7,148.3,149.5,161.5,182.0,233.4,221.5,196.8,176.0,112.9,108.9],"single_axis":[112.0,154.5,165.7,182.4,199.5,254.4,353.5,302.0,235.9,184.8,106.8,96.5]}},{"plate":55,"name":"Muş","lat":39.0,"lon":41.75,"ghi_y":1669.0,"dni_y":1625.0,"t2m_mean":9.7,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":29,"pvgis_ey_kwh_kwp":1367.7,"systems":{"fixed":{"poa":1861.8,"tilt":32,"azimuth":0},"seasonal":{"poa":1936.5,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":2174.6},"vertical_axis":{"poa":2244.6},"dual_axis":{"poa":2246.1}},"monthly":{"fixed":[126.4,146.7,106.2,129.7,166.3,191.9,227.0,219.8,195.2,150.6,99.9,102.1],"single_axis":[118.3,147.3,109.5,147.7,206.3,258.0,325.0,288.7,226.8,159.9,95.5,91.7]}},{"plate":56,"name":"Nevşehir","lat":38.9167,"lon":34.6667,"ghi_y":1748.0,"dni_y":1896.0,"t2m_mean":12.2,"tilt_opt":34,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1527.7,"systems":{"fixed":{"poa":1991.2,"tilt":34,"azimuth":0},"seasonal":{"poa":2076.6,"tilt_summer":17,"tilt_winter":55},"single_axis":{"poa":2322.5},"vertical_axis":{"poa":2441.6},"dual_axis":{"poa":2462.4}},"monthly":{"fixed":[143.9,109.7,129.6,161.5,172.8,173.0,228.9,231.1,215.0,173.0,121.2,131.5],"single_axis":[123.5,106.3,137.5,188.0,218.6,235.2,346.3,315.9,254.9,177.8,109.2,109.2]}},{"plate":57,"name":"Niğde","lat":37.8333,"lon":34.75,"ghi_y":1735.0,"dni_y":1888.0,"t2m_mean":9.0,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":30,"pvgis_ey_kwh_kwp":1510.0,"systems":{"fixed":{"poa":1983.9,"tilt":33,"azimuth":0},"seasonal":{"poa":2074.1,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2331.2},"vertical_axis":{"poa":2429.5},"dual_axis":{"poa":2459.5}},"monthly":{"fixed":[134.7,133.7,126.9,151.4,165.8,175.9,229.1,223.8,206.8,175.7,130.4,129.8],"single_axis":[119.9,134.2,137.0,180.0,213.3,241.1,342.6,301.7,246.9,182.4,120.0,112.1]}},{"plate":58,"name":"Ordu","lat":40.9086,"lon":37.6845,"ghi_y":1438.0,"dni_y":1382.0,"t2m_mean":14.4,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1055.1,"systems":{"fixed":{"poa":1626.5,"tilt":33,"azimuth":0},"seasonal":{"poa":1689.9,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1859.4},"vertical_axis":{"poa":1949.2},"dual_axis":{"poa":1948.6}},"monthly":{"fixed":[122.2,102.3,95.0,120.3,148.3,147.6,199.2,207.9,170.8,132.1,93.9,86.8],"single_axis":[103.2,96.7,98.3,137.7,185.3,193.7,286.1,274.1,193.8,134.2,83.2,73.2]}},{"plate":59,"name":"Osmaniye","lat":37.2353,"lon":36.246,"ghi_y":1737.0,"dni_y":1843.0,"t2m_mean":18.2,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1503.0,"systems":{"fixed":{"poa":1964.4,"tilt":31,"azimuth":0},"seasonal":{"poa":2051.0,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2301.4},"vertical_axis":{"poa":2374.5},"dual_axis":{"poa":2416.1}},"monthly":{"fixed":[124.0,127.1,114.9,151.2,187.2,193.8,231.1,219.9,206.8,168.0,121.6,119.0],"single_axis":[111.2,129.0,120.2,176.5,239.1,259.9,337.9,290.7,246.3,174.3,113.2,103.2]}},{"plate":60,"name":"Rize","lat":40.9044,"lon":40.8949,"ghi_y":1458.0,"dni_y":1290.0,"t2m_mean":11.7,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":23,"pvgis_ey_kwh_kwp":848.4,"systems":{"fixed":{"poa":1607.7,"tilt":32,"azimuth":0},"seasonal":{"poa":1664.0,"tilt_summer":18,"tilt_winter":53},"single_axis":{"poa":1846.4},"vertical_axis":{"poa":1909.5},"dual_axis":{"poa":1898.4}},"monthly":{"fixed":[103.6,119.8,96.9,120.1,141.6,150.6,200.5,198.5,170.6,141.7,83.7,80.1],"single_axis":[94.6,118.5,102.6,137.7,172.4,193.0,278.0,254.3,194.4,148.7,80.6,71.7]}},{"plate":61,"name":"Sakarya","lat":40.75,"lon":30.5833,"ghi_y":1434.0,"dni_y":1461.0,"t2m_mean":15.5,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1246.3,"systems":{"fixed":{"poa":1626.6,"tilt":33,"azimuth":0},"seasonal":{"poa":1687.7,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1882.7},"vertical_axis":{"poa":1964.7},"dual_axis":{"poa":1984.0}},"monthly":{"fixed":[99.6,94.5,97.2,117.9,126.7,162.1,211.2,201.4,184.0,146.3,86.0,99.7],"single_axis":[85.1,92.1,104.8,135.0,151.6,216.9,306.1,264.3,216.0,150.1,78.2,82.5]}},{"plate":62,"name":"Samsun","lat":41.25,"lon":36.3333,"ghi_y":1427.0,"dni_y":1373.0,"t2m_mean":15.4,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1162.4,"systems":{"fixed":{"poa":1604.1,"tilt":31,"azimuth":0},"seasonal":{"poa":1657.5,"tilt_summer":19,"tilt_winter":53},"single_axis":{"poa":1837.0},"vertical_axis":{"poa":1904.9},"dual_axis":{"poa":1913.9}},"monthly":{"fixed":[100.2,82.1,84.9,135.3,155.7,172.5,215.8,205.0,170.8,123.2,86.1,72.6],"single_axis":[85.3,78.5,88.2,151.1,183.6,225.0,302.3,267.0,193.5,124.6,76.0,61.8]}},{"plate":63,"name":"Siirt","lat":37.9615,"lon":41.9458,"ghi_y":1766.0,"dni_y":1817.0,"t2m_mean":16.4,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1491.6,"systems":{"fixed":{"poa":1930.3,"tilt":32,"azimuth":0},"seasonal":{"poa":2013.5,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2300.0},"vertical_axis":{"poa":2364.3},"dual_axis":{"poa":2386.7}},"monthly":{"fixed":[127.8,124.1,124.4,160.5,187.3,201.3,226.7,214.6,194.8,154.7,109.8,104.3],"single_axis":[117.4,130.2,131.9,193.2,240.5,281.3,332.1,283.3,229.4,161.2,105.5,94.0]}},{"plate":64,"name":"Sinop","lat":41.7711,"lon":34.871,"ghi_y":1472.0,"dni_y":1484.0,"t2m_mean":15.1,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1213.7,"systems":{"fixed":{"poa":1666.4,"tilt":33,"azimuth":0},"seasonal":{"poa":1725.7,"tilt_summer":19,"tilt_winter":54},"single_axis":{"poa":1930.9},"vertical_axis":{"poa":2015.1},"dual_axis":{"poa":2027.5}},"monthly":{"fixed":[111.6,80.4,101.8,127.5,146.4,163.7,220.7,218.1,184.7,139.4,85.4,86.8],"single_axis":[93.7,77.7,107.3,142.5,175.7,220.1,317.1,291.6,214.7,142.4,75.8,72.2]}},{"plate":65,"name":"Sivas","lat":39.7916,"lon":37.002,"ghi_y":1663.0,"dni_y":1712.0,"t2m_mean":8.9,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1402.7,"systems":{"fixed":{"poa":1867.5,"tilt":32,"azimuth":0},"seasonal":{"poa":1938.8,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":2188.1},"vertical_axis":{"poa":2267.6},"dual_axis":{"poa":2286.6}},"monthly":{"fixed":[117.2,135.1,103.2,127.2,170.5,185.2,229.5,232.5,215.2,152.4,99.3,100.3],"single_axis":[101.5,129.4,107.3,146.0,216.3,246.3,338.2,314.7,255.5,158.2,89.9,84.8]}},{"plate":66,"name":"Tekirdağ","lat":41.0,"lon":27.5,"ghi_y":1515.0,"dni_y":1536.0,"t2m_mean":16.2,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1347.0,"systems":{"fixed":{"poa":1699.9,"tilt":32,"azimuth":0},"seasonal":{"poa":1763.6,"tilt_summer":17,"tilt_winter":53},"single_axis":{"poa":1991.1},"vertical_axis":{"poa":2060.2},"dual_axis":{"poa":2082.1}},"monthly":{"fixed":[72.8,116.7,121.8,132.2,150.1,187.5,219.6,206.6,169.5,152.5,90.4,80.1],"single_axis":[63.1,112.9,132.8,150.9,183.3,259.5,314.3,271.8,197.6,156.0,81.1,67.7]}},{"plate":67,"name":"Tokat","lat":40.4167,"lon":36.5833,"ghi_y":1495.0,"dni_y":1461.0,"t2m_mean":11.4,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1366.1,"systems":{"fixed":{"poa":1684.9,"tilt":32,"azimuth":0},"seasonal":{"poa":1749.6,"tilt_summer":17,"tilt_winter":54},"single_axis":{"poa":1942.3},"vertical_axis":{"poa":2019.2},"dual_axis":{"poa":2033.1}},"monthly":{"fixed":[120.4,91.6,105.7,125.2,155.5,159.9,209.5,213.9,178.2,136.0,99.8,89.2],"single_axis":[103.6,89.3,111.2,141.6,189.7,209.9,300.9,286.5,204.9,139.1,89.6,76.0]}},{"plate":68,"name":"Trabzon","lat":40.8695,"lon":39.8126,"ghi_y":1450.0,"dni_y":1364.0,"t2m_mean":17.0,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":34,"pvgis_ey_kwh_kwp":965.5,"systems":{"fixed":{"poa":1620.5,"tilt":33,"azimuth":0},"seasonal":{"poa":1681.0,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1873.7},"vertical_axis":{"poa":1946.9},"dual_axis":{"poa":1940.7}},"monthly":{"fixed":[114.6,113.9,93.9,115.6,147.3,152.6,200.7,202.8,176.1,138.3,86.9,77.9],"single_axis":[102.5,110.9,99.2,134.4,182.1,194.5,286.8,265.2,202.7,143.3,82.7,69.4]}},{"plate":69,"name":"Tunceli","lat":39.1071,"lon":39.5475,"ghi_y":1635.0,"dni_y":1667.0,"t2m_mean":12.2,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1481.7,"systems":{"fixed":{"poa":1823.0,"tilt":31,"azimuth":0},"seasonal":{"poa":1892.1,"tilt_summer":17,"tilt_winter":53},"single_axis":{"poa":2165.3},"vertical_axis":{"poa":2212.8},"dual_axis":{"poa":2237.8}},"monthly":{"fixed":[117.7,136.6,99.4,131.0,162.2,186.9,227.9,225.5,208.0,146.4,92.2,89.3],"single_axis":[110.1,136.5,102.4,150.1,201.7,250.3,332.8,305.1,251.1,155.1,88.7,81.5]}},{"plate":70,"name":"Uşak","lat":38.5,"lon":29.4167,"ghi_y":1678.0,"dni_y":1785.0,"t2m_mean":14.0,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":34,"pvgis_ey_kwh_kwp":1601.4,"systems":{"fixed":{"poa":1898.4,"tilt":33,"azimuth":0},"seasonal":{"poa":1978.8,"tilt_summer":16,"tilt_winter":53},"single_axis":{"poa":2223.6},"vertical_axis":{"poa":2314.3},"dual_axis":{"poa":2345.4}},"monthly":{"fixed":[122.6,139.5,129.7,134.0,157.9,175.6,228.7,219.8,200.3,175.5,102.5,112.2],"single_axis":[106.5,138.8,140.1,156.2,192.8,242.6,342.3,294.4,237.3,182.2,94.7,95.7]}},{"plate":71,"name":"Van","lat":38.4074,"lon":43.7178,"ghi_y":1777.0,"dni_y":1847.0,"t2m_mean":7.7,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1486.0,"systems":{"fixed":{"poa":1972.0,"tilt":32,"azimuth":0},"seasonal":{"poa":2056.9,"tilt_summer":16,"tilt_winter":54},"single_axis":{"poa":2364.8},"vertical_axis":{"poa":2426.4},"dual_axis":{"poa":2447.0}},"monthly":{"fixed":[126.0,130.6,139.4,151.5,182.2,206.9,225.8,220.9,196.2,155.7,114.9,121.9],"single_axis":[118.9,133.1,147.9,182.1,239.6,295.1,328.3,296.8,237.5,165.8,109.9,109.9]}},{"plate":72,"name":"Yalova","lat":40.5833,"lon":29.1667,"ghi_y":1461.0,"dni_y":1508.0,"t2m_mean":15.1,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":29,"pvgis_ey_kwh_kwp":1262.3,"systems":{"fixed":{"poa":1647.2,"tilt":32,"azimuth":0},"seasonal":{"poa":1708.9,"tilt_summer":18,"tilt_winter":54},"single_axis":{"poa":1930.4},"vertical_axis":{"poa":1994.6},"dual_axis":{"poa":2026.5}},"monthly":{"fixed":[92.2,93.3,100.9,122.7,139.1,173.4,217.7,197.7,184.2,147.9,86.3,91.9],"single_axis":[80.5,93.6,111.7,140.5,168.1,233.1,315.4,259.8,217.5,153.2,79.8,77.4]}},{"plate":73,"name":"Yozgat","lat":39.5833,"lon":35.3333,"ghi_y":1687.0,"dni_y":1797.0,"t2m_mean":10.1,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1493.7,"systems":{"fixed":{"poa":1917.1,"tilt":33,"azimuth":0},"seasonal":{"poa":1996.2,"tilt_summer":18,"tilt_winter":55},"single_axis":{"poa":2234.1},"vertical_axis":{"poa":2336.3},"dual_axis":{"poa":2360.1}},"monthly":{"fixed":[135.6,111.0,115.5,142.0,179.6,172.3,228.5,232.6,212.5,158.3,114.3,115.0],"single_axis":[115.8,106.2,121.9,162.6,226.1,231.0,339.8,316.4,253.1,162.8,102.2,96.2]}},{"plate":74,"name":"Zonguldak","lat":41.25,"lon":31.8333,"ghi_y":1444.0,"dni_y":1452.0,"t2m_mean":15.3,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1264.2,"systems":{"fixed":{"poa":1629.7,"tilt":32,"azimuth":0},"seasonal":{"poa":1683.1,"tilt_summer":19,"tilt_winter":53},"single_axis":{"poa":1889.4},"vertical_axis":{"poa":1960.8},"dual_axis":{"poa":1974.8}},"monthly":{"fixed":[91.0,84.6,87.9,127.5,148.7,180.1,211.9,205.7,189.9,142.1,79.6,80.9],"single_axis":[77.5,82.0,93.1,146.7,179.2,242.3,301.4,266.9,219.0,142.8,71.4,67.2]}},{"plate":75,"name":"Çanakkale","lat":40.0833,"lon":26.8333,"ghi_y":1579.0,"dni_y":1682.0,"t2m_mean":15.4,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":31,"pvgis_ey_kwh_kwp":1370.0,"systems":{"fixed":{"poa":1784.9,"tilt":32,"azimuth":0},"seasonal":{"poa":1857.0,"tilt_summer":17,"tilt_winter":53},"single_axis":{"poa":2093.6},"vertical_axis":{"poa":2170.6},"dual_axis":{"poa":2204.8}},"monthly":{"fixed":[82.6,130.5,130.7,144.3,151.9,188.1,224.2,206.4,174.9,158.8,104.1,88.4],"single_axis":[71.9,125.2,145.7,170.1,186.2,261.0,322.3,273.6,205.6,162.6,94.5,75.0]}},{"plate":76,"name":"Çankırı","lat":40.6667,"lon":33.4167,"ghi_y":1583.0,"dni_y":1627.0,"t2m_mean":10.2,"tilt_opt":33,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1391.2,"systems":{"fixed":{"poa":1794.7,"tilt":33,"azimuth":0},"seasonal":{"poa":1860.3,"tilt_summer":19,"tilt_winter":54},"single_axis":{"poa":2079.8},"vertical_axis":{"poa":2172.5},"dual_axis":{"poa":2187.5}},"monthly":{"fixed":[119.3,100.6,104.2,139.1,158.6,173.7,225.2,229.7,199.3,150.5,93.8,100.8],"single_axis":[101.4,96.6,111.4,157.1,189.8,231.4,327.3,308.7,234.6,154.2,83.8,83.4]}},{"plate":77,"name":"Çorum","lat":40.5,"lon":34.75,"ghi_y":1609.0,"dni_y":1662.0,"t2m_mean":11.7,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1408.7,"systems":{"fixed":{"poa":1824.0,"tilt":32,"azimuth":0},"seasonal":{"poa":1890.5,"tilt_summer":19,"tilt_winter":54},"single_axis":{"poa":2118.8},"vertical_axis":{"poa":2201.9},"dual_axis":{"poa":2225.9}},"monthly":{"fixed":[113.8,105.6,110.8,148.2,167.6,174.6,227.4,230.4,203.0,145.2,101.1,96.4],"single_axis":[98.1,100.9,117.6,166.8,200.7,233.1,329.1,312.2,240.2,149.2,90.2,80.8]}},{"plate":78,"name":"İstanbul","lat":41.0351,"lon":28.9833,"ghi_y":1446.0,"dni_y":1401.0,"t2m_mean":16.4,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1386.5,"systems":{"fixed":{"poa":1615.5,"tilt":32,"azimuth":0},"seasonal":{"poa":1673.3,"tilt_summer":18,"tilt_winter":53},"single_axis":{"poa":1864.3},"vertical_axis":{"poa":1936.5},"dual_axis":{"poa":1944.0}},"monthly":{"fixed":[77.2,100.3,108.2,128.4,150.4,185.1,212.2,191.4,166.0,136.8,86.0,73.7],"single_axis":[66.3,97.8,117.6,147.2,181.3,247.7,295.6,243.8,189.5,138.6,77.1,61.7]}},{"plate":79,"name":"İzmir","lat":38.4622,"lon":27.0923,"ghi_y":1700.0,"dni_y":1864.0,"t2m_mean":18.3,"tilt_opt":32,"azimuth_opt":0,"pvgis_tilt":33,"pvgis_ey_kwh_kwp":1586.0,"systems":{"fixed":{"poa":1924.9,"tilt":32,"azimuth":0},"seasonal":{"poa":2007.3,"tilt_summer":16,"tilt_winter":53},"single_axis":{"poa":2275.2},"vertical_axis":{"poa":2352.9},"dual_axis":{"poa":2398.6}},"monthly":{"fixed":[117.2,141.1,145.0,146.4,159.3,186.3,233.0,219.2,196.5,173.9,103.3,103.7],"single_axis":[102.5,141.5,157.7,175.4,193.4,261.2,348.0,295.9,233.2,182.0,95.0,89.5]}},{"plate":80,"name":"Şanlıurfa","lat":37.2128,"lon":38.7817,"ghi_y":1783.0,"dni_y":1863.0,"t2m_mean":18.7,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":32,"pvgis_ey_kwh_kwp":1584.8,"systems":{"fixed":{"poa":1960.5,"tilt":31,"azimuth":0},"seasonal":{"poa":2046.6,"tilt_summer":15,"tilt_winter":53},"single_axis":{"poa":2339.2},"vertical_axis":{"poa":2393.7},"dual_axis":{"poa":2427.7}},"monthly":{"fixed":[122.4,122.1,129.4,165.8,192.8,204.1,228.4,216.4,196.1,158.1,117.0,107.9],"single_axis":[113.5,127.8,136.4,199.5,246.1,281.5,336.8,288.9,234.5,164.3,111.5,98.5]}},{"plate":81,"name":"Şırnak","lat":37.5,"lon":42.5,"ghi_y":1745.0,"dni_y":1793.0,"t2m_mean":15.9,"tilt_opt":31,"azimuth_opt":0,"pvgis_tilt":30,"pvgis_ey_kwh_kwp":1453.9,"systems":{"fixed":{"poa":1905.9,"tilt":31,"azimuth":0},"seasonal":{"poa":1989.4,"tilt_summer":15,"tilt_winter":54},"single_axis":{"poa":2290.6},"vertical_axis":{"poa":2333.5},"dual_axis":{"poa":2367.5}},"monthly":{"fixed":[126.6,115.6,120.4,147.0,179.1,201.7,229.7,216.4,200.9,149.2,107.3,111.9],"single_axis":[118.3,123.3,127.8,176.7,230.8,285.7,334.5,288.0,241.5,156.3,105.0,102.7]}}]};
+
+(function () {
+  "use strict";
+  const MONTHS = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+  const C = { sun:"#fbbf24", orange:"#f97316", sky:"#38bdf8", ok:"#34d399", violet:"#a78bfa", grid:"#243147", muted:"#93a4c4" };
+
+  const nf = new Intl.NumberFormat("tr-TR");
+  const nf1 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const num = function (v, d) { return d === 2 ? nf2.format(v) : nf1.format(v); };
+  const pct = function (v) { return (v > 0 ? "+" : "") + nf1.format(v) + "%"; };
+
+  const provs = DATA.provinces.slice().sort(function (a, b) { return a.plate - b.plate; });
+  const byName = {};
+  provs.forEach(function (p) { byName[p.name] = p; });
+
+  const state = { q: "", selected: "Ankara", kwp: 10, price: 2.9, pr: 0.8 };
+  if (!byName[state.selected]) state.selected = provs[0].name;
+
+  /* ---------- yardımcılar ---------- */
+  function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+  function niceCeil(v) {
+    if (!isFinite(v) || v <= 0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    const n = v / p;
+    const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+    return m * p;
+  }
+  function gain(p, key) {
+    const base = p.systems.fixed.poa;
+    const v = p.systems[key] ? p.systems[key].poa : null;
+    return v === null ? null : ((v - base) / base) * 100;
+  }
+
+  function chartSVG(o) {
+    o = o || {};
+    const W = 720, H = o.height || 250;
+    const padL = 52, padR = 12, padT = 16, padB = 30;
+    const labels = o.labels, series = o.series, unit = o.unit || "";
+    let maxV = 1;
+    series.forEach(function (s) { s.values.forEach(function (v) { if (v > maxV) maxV = v; }); });
+    const top = niceCeil(maxV * 1.12);
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const step = iw / labels.length;
+    const n = series.length;
+    const bw = Math.max(3, Math.min(30, (step - 12) / n));
+    const group = bw * n + (n - 1) * 3;
+    let g = "";
+
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + ih - (ih * i / 4);
+      const val = top * i / 4;
+      g += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '" stroke="' + C.grid + '" stroke-width="1"/>';
+      g += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10.5" fill="' + C.muted + '">' + nf.format(Math.round(val)) + "</text>";
+    }
+
+    labels.forEach(function (lab, i) {
+      const cx = padL + step * i + step / 2;
+      series.forEach(function (s, j) {
+        const v = s.values[i] || 0;
+        const h = Math.max(0, (v / top) * ih);
+        const x = cx - group / 2 + j * (bw + 3);
+        const y = padT + ih - h;
+        g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) +
+             '" rx="2" fill="' + s.color + '"><title>' + lab + " · " + s.name + ": " + nf1.format(v) + " " + unit + "</title></rect>";
+      });
+      g += '<text x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10.5" fill="' + C.muted + '">' + lab + "</text>";
+    });
+
+    let legend = '<div class="legend">';
+    series.forEach(function (s) {
+      legend += '<span><i style="background:' + s.color + '"></i>' + s.name + "</span>";
+    });
+    legend += "</div>";
+
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (o.label || "grafik") + '">' + g + "</svg>" + legend;
+  }
+
+  /* ---------- KPI kartları ---------- */
+  function renderKpis() {
+    const v = DATA.validation;
+    const avgTilt = mean(provs.map(function (p) { return p.tilt_opt; }));
+    const g1 = mean(provs.map(function (p) { return gain(p, "single_axis"); }));
+    const g2 = mean(provs.map(function (p) { return gain(p, "dual_axis"); }));
+    const gs = mean(provs.map(function (p) { return gain(p, "seasonal"); }));
+    const yields = provs.map(function (p) { return p.systems.fixed.poa * 0.8; });
+    const lo = provs[yields.indexOf(Math.min.apply(null, yields))];
+    const hi = provs[yields.indexOf(Math.max.apply(null, yields))];
+
+    const items = [
+      { k: "Ülke optimum eğimi", v: num(avgTilt) + "°", s: "81 il ortalaması", cls: "sun" },
+      { k: "Modele karşı PVGIS", v: num(v.tilt_abs_mean, 2) + "°", s: "ortalama eğim sapması · ±2° içinde " + v.tilt_exact_within_2deg + "/" + v.n, cls: "good" },
+      { k: "Yıllık POA hatası", v: "%" + num(v.poa_abs_mean_pct), s: "medyan %" + num(v.poa_abs_median_pct) + " · ±%5 içinde " + v.poa_within_5pct + "/" + v.n, cls: "good" },
+      { k: "Tek eksen kazancı", v: pct(g1), s: "mevsimlik " + pct(gs) + " · çift eksen " + pct(g2), cls: "sky" },
+      { k: "En iyi / en kötü", v: num(hi.systems.fixed.poa * 0.8) + " · " + num(lo.systems.fixed.poa * 0.8), s: hi.name + " vs " + lo.name + " (kWh/kWp/yıl)", cls: "" },
+      { k: "Ortalama PTF", v: nf.format(DATA.national.ptf_try_mwh_mean), s: "TL/MWh (2018–2023 ort.)", cls: "sun" }
+    ];
+
+    document.getElementById("kpis").innerHTML = items.map(function (i) {
+      return '<div class="kpi ' + i.cls + '"><div class="k">' + i.k + '</div><div class="v">' + i.v +
+             '</div><div class="s">' + i.s + "</div></div>";
+    }).join("");
+  }
+
+  /* ---------- ulusal grafikler ---------- */
+  function renderNational() {
+    const nat = DATA.national;
+    const hours = nat.hours.map(function (h, i) { return { lab: (i % 3 === 0 ? String(i).padStart(2, "0") : ""), v: h }; });
+    document.getElementById("chartNationalHour").innerHTML = chartSVG({
+      height: 250,
+      labels: hours.map(function (h) { return h.lab; }),
+      series: [{ name: "Üretim (MWh, saatlik ortalama)", color: C.sun, values: hours.map(function (h) { return h.v; }) }],
+      unit: "MWh",
+      label: "Saatlik üretim profili"
+    });
+    document.getElementById("chartNationalMonth").innerHTML = chartSVG({
+      height: 250,
+      labels: MONTHS,
+      series: [{ name: "Aylık ortalama (MWh)", color: C.orange, values: nat.monthly_mwh }],
+      unit: "MWh",
+      label: "Aylık üretim"
+    });
+    document.getElementById("nationalCaveat").innerHTML =
+      "Uyarı: " + nat.caveat + " <br>Kaynak: " + nat.source + ".";
+  }
+
+  /* ---------- il listesi ---------- */
+  function renderGrid() {
+    const q = state.q.toLocaleLowerCase("tr");
+    const list = provs.filter(function (p) { return p.name.toLocaleLowerCase("tr").indexOf(q) !== -1; });
+    document.getElementById("countBadge").textContent = list.length + " / " + provs.length + " il";
+    const el = document.getElementById("provGrid");
+    if (!list.length) { el.innerHTML = '<p class="empty">Eşleşen il yok.</p>'; return; }
+    el.innerHTML = list.map(function (p) {
+      const g = gain(p, "single_axis");
+      return '<button class="prov' + (p.name === state.selected ? " active" : "") + '" data-name="' + p.name + '">' +
+             '<span class="n">' + String(p.plate).padStart(2, "0") + " · " + p.name + "</span>" +
+             '<span class="d"><span>Eğim ' + p.tilt_opt + "°</span><span class=\"gain\">" + pct(g) + "</span></span>" +
+             '<span class="d"><span>' + nf.format(Math.round(p.systems.fixed.poa)) + " kWh/m²</span></span>" +
+             "</button>";
+    }).join("");
+  }
+
+  /* ---------- il detayı ---------- */
+  function renderDetail() {
+    const p = byName[state.selected];
+    const card = document.getElementById("detailCard");
+    card.hidden = false;
+
+    document.getElementById("detailTitle").innerHTML = p.name;
+    document.getElementById("detailSub").textContent =
+      "Plaka " + p.plate + " · " + num(p.lat, 2) + "° K, " + num(p.lon, 2) + "° D · yıllık GHI " +
+      nf.format(Math.round(p.ghi_y)) + " kWh/m² · DNI " + nf.format(Math.round(p.dni_y)) +
+      " kWh/m² · ortalama sıcaklık " + num(p.t2m_mean) + " °C";
+
+    const pvDiff = p.pvgis_tilt - p.tilt_opt;
+    const facts = [
+      { k: "Model optimum eğim", v: p.tilt_opt + "°" },
+      { k: "Model azimut", v: p.azimuth_opt + "°" },
+      { k: "PVGIS optimum eğim", v: p.pvgis_tilt + "°" },
+      { k: "Eğim farkı", v: (pvDiff > 0 ? "+" : "") + pvDiff + "°" },
+      { k: "PVGIS yıllık verim", v: nf.format(Math.round(p.pvgis_ey_kwh_kwp)) + " kWh/kWp" }
+    ];
+    document.getElementById("detailFacts").innerHTML = facts.map(function (f) {
+      return '<div class="fact"><div class="k">' + f.k + '</div><div class="v">' + f.v + "</div></div>";
+    }).join("");
+
+    const sys = p.systems;
+    const rows = [
+      { n: "Sabit", tilt: sys.fixed.tilt + "°", poa: sys.fixed.poa, g: 0 },
+      { n: "Mevsimlik (elle)", tilt: sys.seasonal.tilt_summer + "° / " + sys.seasonal.tilt_winter + "°", poa: sys.seasonal.poa, g: gain(p, "seasonal") },
+      { n: "Tek eksen (motorlu)", tilt: "K–G takip", poa: sys.single_axis.poa, g: gain(p, "single_axis") },
+      { n: "Dikey eksen (motorlu)", tilt: "azimut takip", poa: sys.vertical_axis.poa, g: gain(p, "vertical_axis") },
+      { n: "Çift eksen", tilt: "tam takip", poa: sys.dual_axis.poa, g: gain(p, "dual_axis") }
+    ];
+    document.querySelector("#detailTable tbody").innerHTML = rows.map(function (r) {
+      return "<tr><td>" + r.n + "</td><td>" + r.tilt + "</td><td>" + nf.format(Math.round(r.poa)) +
+             "</td><td>" + nf.format(Math.round(r.poa * 0.8)) + '</td><td class="' + (r.g > 0 ? "pos" : "") + '">' +
+             (r.g === 0 ? "—" : pct(r.g)) + "</td></tr>";
+    }).join("");
+
+    document.getElementById("chartProvince").innerHTML = chartSVG({
+      height: 240,
+      labels: MONTHS,
+      series: [
+        { name: "Sabit", color: C.sky, values: p.monthly.fixed },
+        { name: "Tek eksen", color: C.sun, values: p.monthly.single_axis }
+      ],
+      unit: "kWh/m²",
+      label: p.name + " aylık POA"
+    });
+
+    document.getElementById("detailNote").textContent =
+      "PVGIS farkı " + (pvDiff === 0 ? "yok" : pvDiff + "°") + " · kWh/kWp değerleri PR = 0,80 ile: POA × 0,80." +
+      (Math.abs(pvDiff) >= 5 ? " Bu ilde fark büyük: PVGIS ufuk gölgelenmesi kullanıyor, model kullanmıyor." : "");
+
+    renderCalc();
+  }
+
+  /* ---------- para hesabı ---------- */
+  function renderCalc() {
+    const p = byName[state.selected];
+    const kwp = state.kwp, price = state.price, pr = state.pr;
+    const sys = p.systems;
+    const types = [
+      { n: "Sabit", key: "fixed" },
+      { n: "Mevsimlik", key: "seasonal" },
+      { n: "Tek eksen", key: "single_axis" },
+      { n: "Dikey eksen", key: "vertical_axis" },
+      { n: "Çift eksen", key: "dual_axis" }
+    ];
+    const base = sys.fixed.poa * kwp * pr;
+    const rows = types.map(function (t) {
+      const kwh = sys[t.key].poa * kwp * pr;
+      return { n: t.n, kwh: kwh, tl: kwh * price, extra: kwh - base };
+    });
+    const best = rows[2];
+
+    document.getElementById("calcOut").innerHTML =
+      '<p class="hint" style="margin-bottom:10px">Seçili il: <b style="color:var(--sun)">' + p.name + "</b> · " +
+      num(kwp) + " kWp · " + num(price) + " TL/kWh · PR " + num2(pr) + "</p>" +
+      '<div class="table-wrap"><table><thead><tr><th>Montaj</th><th>Yıllık kWh</th><th>Yıllık TL</th><th>Sabite göre ek TL</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return "<tr><td>" + r.n + "</td><td>" + nf.format(Math.round(r.kwh)) + "</td><td>" + nf.format(Math.round(r.tl)) +
+               '</td><td class="' + (r.extra > 0 ? "pos" : "") + '">' + (r.extra > 0 ? "+" : "") +
+               nf.format(Math.round(r.extra)) + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<p class="note">Tek eksen bu ilde sabit sisteme göre yılda ~' + nf.format(Math.round(best.extra)) +
+      " kWh (~" + nf.format(Math.round(best.tl - rows[0].tl)) + " TL) fazla üretir. Karar: bu fark motor+panel farkını kaç yılda kapatıyor?</p>";
+  }
+  function num2(v) { return nf2.format(v); }
+
+  /* ---------- olaylar ---------- */
+  document.getElementById("search").addEventListener("input", function (e) {
+    state.q = e.target.value.trim();
+    renderGrid();
+  });
+  document.getElementById("provGrid").addEventListener("click", function (e) {
+    const btn = e.target.closest(".prov");
+    if (!btn) return;
+    state.selected = btn.getAttribute("data-name");
+    renderGrid();
+    renderDetail();
+    document.getElementById("detailCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("closeDetail").addEventListener("click", function () {
+    document.getElementById("detailCard").hidden = true;
+  });
+  function bindNum(id, key, min, max) {
+    const el = document.getElementById(id);
+    el.addEventListener("input", function () {
+      let v = parseFloat(el.value);
+      if (isNaN(v)) return;
+      if (min !== undefined && v < min) v = min;
+      if (max !== undefined && v > max) v = max;
+      state[key] = v;
+      renderCalc();
+    });
+  }
+  bindNum("inKwp", "kwp", 0.1);
+  bindNum("inPrice", "price", 0);
+  bindNum("inPr", "pr", 0.3, 1);
+
+  /* ---------- başlat ---------- */
+  renderKpis();
+  renderNational();
+  renderGrid();
+  renderDetail();
+  renderCalc();
+})();
+</script>
+</body>
+</html>

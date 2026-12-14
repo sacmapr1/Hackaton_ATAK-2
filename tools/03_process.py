@@ -226,20 +226,27 @@ def main():
 
         hourly = df.groupby("hour")["solar"].mean().reindex(range(24)).fillna(0)
         monthly = df.groupby("month")["solar"].mean().reindex(range(1, 13)).fillna(0)
-        monthly_share = (df.groupby("month").apply(
-            lambda g: g["solar"].sum() / max(g["total_generation_MWh"].sum(), 1) * 100,
-            include_groups=False))
-        price = df.groupby("month")["TRY/MWh"].mean().reindex(range(1, 13))
+        by_year = df.groupby("year").agg(
+            solar_twh=("solar", lambda s: round(s.sum() / 1e6, 2)),
+            total_twh=("total_generation_MWh", lambda s: round(s.sum() / 1e6, 1)),
+            ptf_try_mwh=("TRY/MWh", lambda s: round(float(s.mean()), 0)),
+        )
+
         nat = {
             "hours": [round(float(x), 0) for x in hourly.tolist()],
-            "monthly_gwh": [round(float(x) * 730 / 1000, 1) for x in monthly.tolist()],
-            "monthly_share_pct": [round(float(x), 1) for x in monthly_share.tolist()],
-            "price_try_mwh": [round(float(x), 0) if pd.notna(x) else None for x in price.tolist()],
-            "price_try_mwh_mean": round(float(df["TRY/MWh"].mean()), 0),
-            "years": [int(x) for x in sorted(df["year"].unique())],
-            "solar_share_total_pct": round(
-                float(df["solar"].sum() / max(df["total_generation_MWh"].sum(), 1) * 100), 1),
-            "source": "Kaggle: Hourly energy data, Türkiye 2018-2023 (EPİAŞ); CC BY-SA 4.0",
+            "monthly_mwh": [round(float(x), 0) for x in monthly.tolist()],
+            "years": [{"year": int(y), **{k: (float(v) if k != "year" else int(v))
+                                          for k, v in row.items()}}
+                      for y, row in by_year.iterrows()],
+            "ptf_try_mwh_mean": round(float(df["TRY/MWh"].mean()), 0),
+            "source": "Kaggle: Hourly energy data, Türkiye 2018-2023 (EPİAŞ/EXIST), CC BY-SA 4.0",
+            # Veri durustlugu: bu kolon Turkiye'nin TAM gunes uretimi degil.
+            "caveat": (
+                "Bu veri setindeki 'solar' kolonu, Türkiye toplam güneş üretiminin bir alt "
+                "kümesini içeriyor: 2022 için 2,8 TWh, resmî toplam ise ~15 TWh. Bu nedenle "
+                "kolon yalnızca SAATLİK PROFİL ŞEKLİ ve yıllar arası trend için kullanılır; "
+                "'güneşin payı %X' gibi bir oran bu veriden TÜRETİLMEZ."
+            ),
         }
 
     vdf = pd.DataFrame(validation)
