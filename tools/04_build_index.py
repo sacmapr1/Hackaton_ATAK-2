@@ -18,6 +18,8 @@ TOOLS = ROOT / "tools"
 TEMPLATE = TOOLS / "index_template.html"
 SEASONAL = TOOLS / "seasonal_monthly.json"
 MAP = TOOLS / "turkey_outline.json"
+CSV_FACTS = TOOLS / "csv_facts.json"
+QA_MODEL = TOOLS / "qa_model.json"
 OUT = ROOT / "index.html"
 MARKER = "__APP_DATA__"
 
@@ -33,6 +35,8 @@ def main():
     national = load(DATA / "national.json")
     seasonal = load(SEASONAL) if SEASONAL.exists() else {}
     outline = load(MAP) if MAP.exists() else None
+    csv_facts = load(CSV_FACTS) if CSV_FACTS.exists() else {}
+    qa_model = load(QA_MODEL) if QA_MODEL.exists() else None
 
     coords = {}
     if outline:
@@ -105,6 +109,8 @@ def main():
             "source": outline["source"] if outline else "",
         },
         "provinces": slim,
+        "csvFacts": csv_facts,
+        "model": qa_model,
     }
 
     blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
@@ -113,9 +119,10 @@ def main():
         raise SystemExit("Şablon içinde %s işareti yok." % MARKER)
     html = template.replace(MARKER, blob)
     OUT.write_text(html, encoding="utf-8")
-    print("yazıldı: %s (%.0f KB, %d il, mevsimlik veri: %s, harita: %s)"
+    print("yazıldı: %s (%.0f KB, %d il, mevsimlik: %s, harita: %s, csv özeti: %d, model: %s)"
           % (OUT.name, OUT.stat().st_size / 1024, len(slim),
-             "var" if seasonal else "YOK", "var" if outline else "YOK"))
+             "var" if seasonal else "YOK", "var" if outline else "YOK",
+             len(csv_facts), ("%d niyet / %%%.1f doğruluk" % (len(qa_model["intents"]), qa_model["accuracy"] * 100)) if qa_model else "YOK"))
 
 
 if __name__ == "__main__":

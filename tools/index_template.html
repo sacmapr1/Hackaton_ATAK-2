@@ -121,6 +121,12 @@
   details.src summary{cursor:pointer;color:var(--sky);font-size:13px;outline:none}
   details.src div{color:var(--muted);font-size:12.5px;margin-top:8px}
   details.src code{color:#cbd5e1;background:#0e1728;border-radius:4px;padding:1px 5px}
+  .chat{display:grid;gap:8px;max-height:360px;overflow:auto;margin-bottom:10px;padding-right:4px}
+  .msg{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.45}
+  .msg.me{justify-self:end;background:#1d2942;border:1px solid var(--line)}
+  .msg.bot{justify-self:start;background:#0e1728;border:1px solid #2a3a56}
+  .msg .src2{display:block;margin-top:5px;color:var(--muted);font-size:11.5px}
+  .msg.warn{border-color:#7f1d1d;background:#221118}
   .scen{display:grid;gap:8px;margin-top:12px}
   .scen-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#0e1728;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px}
   .scen-row .nm{font-weight:600}
@@ -170,6 +176,7 @@
       <a href="#ozet">Özet</a>
       <a href="#profil">Üretim profili</a>
       <a href="#harita">Harita</a>
+      <a href="#asistan">Asistan</a>
       <a href="#iller">İller</a>
       <a href="#dogrulama">Doğrulama</a>
       <a href="#hesap">Para ve CO₂</a>
@@ -204,6 +211,20 @@
       <span id="mapScale" style="margin-left:auto"></span>
     </div>
     <details class="src"><summary>Harita nereden geliyor?</summary><div id="srcMap"></div></details>
+  </section>
+
+  <section class="card" id="asistan">
+    <h2>Veri asistanı <span class="tag">eğitilmiş küçük model</span></h2>
+    <p class="hint">Soruyu yaz. Model soru tipini bulur, sayıyı veriden hesaplar. API anahtarı ve internet gerekmez.
+      Eğitim/test doğruluğu: <b id="qaAcc"></b>.</p>
+    <div class="chat" id="chat"></div>
+    <div class="row">
+      <input id="qaInput" type="text" placeholder="Örn: Ankara'da tek eksen ne kazandırır?" autocomplete="off" style="flex:1;min-width:240px" />
+      <button class="btn primary" id="qaSend">Sor</button>
+    </div>
+    <div class="chips" id="qaChips" style="margin-top:10px"></div>
+    <p class="note" id="qaNote"></p>
+    <details class="src"><summary>Model nasıl çalışıyor?</summary><div id="srcQa"></div></details>
   </section>
 
   <section class="card" id="iller">
@@ -859,6 +880,11 @@ const DATA = __APP_DATA__;
   el("closeDetail").addEventListener("click", function () { el("detay").hidden = true; });
   el("btnCsv").addEventListener("click", exportCsv);
   el("btnPrint").addEventListener("click", function () { window.print(); });
+  el("qaSend").addEventListener("click", function () { ask(el("qaInput").value); });
+  el("qaChips").addEventListener("click", function (e) {
+    const b = e.target.closest(".chip");
+    if (b) ask(b.getAttribute("data-q"));
+  });
   el("btnSaveScen").addEventListener("click", function () {
     const name = el("scenName").value.trim() || (byName[state.selected].name + " " + num(state.kwp) + " kWp");
     const list = readScen();
@@ -903,6 +929,393 @@ const DATA = __APP_DATA__;
     el("detay").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  /* ------------------------------------------------------------ asistan */
+  const QA = DATA.model || null;
+  const CSVF = DATA.csvFacts || {};
+  // ASCII katlama: kullanıcı "egim/sicaklik/istanbul" yazsa da Türkçe sözlükle eşleşir
+  const FOLD_MAP = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u" };
+  function fold(s) { return s.replace(/[çğıöşü]/g, function (ch) { return FOLD_MAP[ch]; }); }
+  const WIDX = {};
+  if (QA) QA.vocab.forEach(function (w, i) { WIDX[w] = i; WIDX[fold(w)] = i; });
+
+  const TR_MAP = { "İ": "i", "I": "ı", "Ş": "ş", "Ğ": "ğ", "Ü": "ü", "Ö": "ö", "Ç": "ç" };
+  function trLower(s) { return s.replace(/[İIŞĞÜÖÇ]/g, function (ch) { return TR_MAP[ch]; }).toLowerCase(); }
+  function qaTokens(s) { return fold(trLower(s)).split(/[^0-9a-z]+/).filter(function (t) { return t.length > 1; }); }
+
+  const PROV_BY_TOKEN = {};
+  provs.forEach(function (p) { PROV_BY_TOKEN[fold(trLower(p.name))] = p.name; });
+  PROV_BY_TOKEN["afyon"] = "Afyonkarahisar";
+  PROV_BY_TOKEN["urfa"] = "Şanlıurfa";
+  PROV_BY_TOKEN["maras"] = "Kahramanmaraş";
+  PROV_BY_TOKEN["antep"] = "Gaziantep";
+  const MONTH_TOKENS = MONTHS_LONG.map(function (m) { return fold(trLower(m)); });
+
+  const TERMS = {
+    poa: "<b>POA</b> (plane of array): panele gelen eğik düzlem ışınımı, kWh/m². Yıllık POA üretimin temelidir.",
+    pr: "<b>PR</b> (performans oranı): ışınımdan prize kadar kayıp. Kablo, inverter, sıcaklık, tozlanma. Bu araçta 0,80.",
+    azimut: "<b>Azimut</b>: panelin baktığı yön. 0° = güney, artı = batı, eksi = doğu.",
+    ghi: "<b>GHI</b>: yatay düzleme gelen toplam ışınım (W/m²). NASA POWER'dan saatlik alındı.",
+    dni: "<b>DNI</b>: güneşe dik doğrudan ışınım.",
+    dhi: "<b>DHI</b>: gökyüzünden gelen difüz (dağınık) ışınım.",
+    tracker: "<b>Tracker</b>: paneli güneşe çeviren motorlu sistem. Tek eksen K–G döner, çift eksen iki yönde döner.",
+    tilt: "<b>Eğim</b>: panelin yatayla yaptığı açı. Türkiye'de yıllık en iyi değer 30–34°.",
+    egim: "<b>Eğim</b>: panelin yatayla yaptığı açı. Türkiye'de yıllık en iyi değer 30–34°.",
+    mevsim: "<b>Mevsimlik ayar</b>: yılda iki kez eğim değiştirmek (yaz düşük, kış yüksek). Kazanç yaklaşık +%4.",
+    anizotropi: "<b>Anizotropi</b>: gökyüzü difüz ışınımının düzgün dağılmaması. Model Hay-Davies anizotropik modeli kullanır."
+  };
+
+  const DOMAIN_WORDS = ("güneş panel ges enerji santral eğim eğimi açı açısı poa kwh kwp mwh twh üretim verim " +
+    "fiyat ptf maliyet co2 karbon emisyon doğru doğruluk model pvgis hata sapma takip tracker motor mevsim " +
+    "mevsimlik ay aylık ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık hava " +
+    "sıcaklık nem yağış bulut bulutluluk toz kalite kalitesi talep tüketim veri verisi kaynak tanım nedir " +
+    "karşılaştır iyi kötü yüksek düşük geri ödeme amorti yatırım modül albedo azimut ghi dni dhi ışınım " +
+    "radyasyon csv asistan yardım soru sistem güç çatı").split(" ");
+  const DOMAIN = {};
+  DOMAIN_WORDS.concat(provs.map(function (p) { return fold(trLower(p.name)); })).forEach(function (w) { DOMAIN[fold(w)] = 1; });
+  DOMAIN["afyon"] = DOMAIN["urfa"] = DOMAIN["maras"] = DOMAIN["antep"] = 1;
+
+  function readSlots(raw) {
+    const clean = raw.replace(/(\d)[.,](\d)/g, "$1.$2");
+    const toks = qaTokens(clean);
+    const s = { list: [], month: null, kwp: null, motor: null, price: null };
+    toks.forEach(function (t) {
+      if (PROV_BY_TOKEN[t] && s.list.indexOf(PROV_BY_TOKEN[t]) === -1) s.list.push(PROV_BY_TOKEN[t]);
+      const mi = MONTH_TOKENS.indexOf(t);
+      if (mi >= 0 && s.month === null) s.month = mi + 1;
+    });
+    for (let i = 0; i < toks.length; i++) {
+      if (!/^\d+(?:\.\d+)?$/.test(toks[i])) continue;
+      const v = parseFloat(toks[i]);
+      const n1 = toks[i + 1] || "", n2 = toks[i + 2] || "";
+      if (n1 === "kwp" && n2 !== "tl") s.kwp = v;
+      else if (n1 === "tl" && n2 === "kwp") s.motor = v;
+      else if (n1 === "tl" && n2 === "kwh") s.price = v;
+    }
+    return s;
+  }
+
+  function qaPredict(toks) {
+    if (!QA) return { intent: "yardim", p: 0, known: 0 };
+    const sc = QA.prior.slice();
+    let known = 0;
+    toks.forEach(function (t) {
+      const j = WIDX[t];
+      if (j === undefined) return;
+      known++;
+      for (let c = 0; c < sc.length; c++) sc[c] += QA.weights[c][j];
+    });
+    let mx = -Infinity;
+    for (let c = 0; c < sc.length; c++) if (sc[c] > mx) mx = sc[c];
+    let sum = 0;
+    const p = sc.map(function (v) { const e = Math.exp(v - mx); sum += e; return e; });
+    let best = 0;
+    for (let c = 1; c < sc.length; c++) if (p[c] > p[best]) best = c;
+    return { intent: QA.intents[best], p: p[best] / sum, known: known };
+  }
+
+  const EXAMPLES = [
+    "Ankara'da tek eksen ne kazandırır?",
+    "Rize ile Mersin'i karşılaştır",
+    "En verimli 5 il hangisi?",
+    "Aralık ayında Konya kaç derece?",
+    "Model ne kadar doğru?",
+    "İstanbul hava verisi ne diyor?",
+    "Rüzgar verisi var mı?"
+  ];
+
+  function fmtKwh(v) { return nf.format(Math.round(v)); }
+  function numKwp(v) { return v % 1 === 0 ? nf.format(v) : num(v); }
+
+  // Model niyeti bulur; birkaç karışan çiftte kural devreye girer.
+  function routeGuard(intent, toks, s) {
+    const has = function (w) { return toks.indexOf(w) !== -1; };
+    const tozWord = has("kalite") || has("kalitesi") || has("pm10") || has("toz") || has("tozlanma") ||
+      has("partikul") || has("kirlilik") || has("so2");
+    if (tozWord) return "toz";
+    if (has("demek") || has("anlama") || has("anlamina") || has("anlami")) return "tanim";
+    if (has("tek") && !has("cift") && intent === "cift_eksen") return "tek_eksen";
+    if (has("defa") || has("degistir") || has("degistirsem")) return "mevsimlik";
+    if (has("cift")) return "cift_eksen";
+    if ((intent === "en_iyi" || intent === "en_kotu")) {
+      if (has("az") || has("dusuk") || has("kotu") || has("zayif")) return "en_kotu";
+      if (has("cok") || has("fazla") || has("yuksek") || has("iyi")) return "en_iyi";
+    }
+    if (has("sicaklik") || has("yagis") || has("iklim") || has("nem") || has("bulut")) return "hava";
+    if ((has("gunes") || has("gunesin")) && (has("uretim") || has("urettigi") || has("elektrik") || has("ureten")) && !s.list.length) return "ulusal_uretim";
+    if (s.list.length && (has("uretirim") || has("uretim")) && intent === "talep") return "il_verim";
+    if (has("isinim") || (has("acik") && has("gokyuzu"))) return "gunes_verisi";
+    if (s.list.length >= 2 && (has("hangisinden") || has("hangisi"))) return "karsilastir";
+    if (has("azimut") && s.list.length && !has("nedir") && !has("ne")) return "il_egim";
+    if (intent === "aylik_takvim" && !s.month && !(has("takvim") || has("aylik") || has("mevsimlik"))) return "il_egim";
+    if (intent === "il_egim" && s.month) return "aylik_takvim";
+    return intent;
+  }
+
+  function answerFor(intent, s) {
+    const kwp = s.kwp || state.kwp;
+    const price = s.price != null ? s.price : state.price;
+    const motor = s.motor != null ? s.motor : state.motor;
+    const auto = s.list.length === 0;
+    const p = auto ? byName[state.selected] : byName[s.list[0]];
+    const b = s.list[1] ? byName[s.list[1]] : null;
+    const sys = p.systems;
+    const tag = auto ? ' <span class="err">(seçili il: ' + p.name + ')</span>' : "";
+    const v = valByName[p.name];
+
+    switch (intent) {
+      case "il_egim": {
+        const d = p.pvgis_tilt - p.tilt_opt;
+        return {
+          text: "<b>" + p.name + "</b> için model optimum eğim <b>" + p.tilt_opt + "°</b>, azimut " + p.azimuth_opt +
+            "°. PVGIS " + p.pvgis_tilt + "° diyor (fark " + (d > 0 ? "+" : "") + d + "°). Yıllık POA sabit sistemde " +
+            fmtKwh(sys.fixed.poa) + " kWh/m²." + tag,
+          kaynak: "provinces.tilt_opt, pvgis_tilt, systems.fixed.poa"
+        };
+      }
+      case "il_verim": {
+        return {
+          text: "<b>" + p.name + "</b> sabit sistemde yılda <b>" + fmtKwh(sys.fixed.poa * state.pr) +
+            " kWh/kWp</b> üretir (POA " + fmtKwh(sys.fixed.poa) + " kWh/m² × PR " + nf2.format(state.pr) +
+            "). Model hatası ±%" + nf1.format(ERR) + ". Tek eksenle " + fmtKwh(sys.single_axis.poa * state.pr) + " kWh/kWp." + tag,
+          kaynak: "systems.fixed.poa, systems.single_axis.poa"
+        };
+      }
+      case "tek_eksen": {
+        const g = gain(p, "single_axis");
+        const extra = (sys.single_axis.poa - sys.fixed.poa) * kwp * state.pr;
+        return {
+          text: "<b>" + p.name + "</b>: tek eksenli tracker sabit sisteme göre <b>" + pct(g) +
+            "</b> kazandırır (" + fmtKwh(sys.fixed.poa) + " → " + fmtKwh(sys.single_axis.poa) + " kWh/m²). " +
+            numKwp(kwp) + " kWp sistemde yılda ~<b>" + fmtKwh(extra) + " kWh</b> fazla üretim." + tag,
+          kaynak: "systems.single_axis.poa / systems.fixed.poa"
+        };
+      }
+      case "cift_eksen": {
+        const g = gain(p, "dual_axis");
+        return {
+          text: "<b>" + p.name + "</b>: çift eksenli takip <b>" + pct(g) + "</b> kazandırır (" +
+            fmtKwh(sys.fixed.poa) + " → " + fmtKwh(sys.dual_axis.poa) + " kWh/m²). Tek eksen " +
+            pct(gain(p, "single_axis")) + ". Fark küçük; maliyet ve bakım artar." + tag,
+          kaynak: "systems.dual_axis.poa"
+        };
+      }
+      case "mevsimlik": {
+        const g = gain(p, "seasonal");
+        let upper = "";
+        const se = p.seasonal || {};
+        if (se.fixed) {
+          const sf = se.fixed.reduce(function (a, x) { return a + x; }, 0);
+          const so = se.opt_poa.reduce(function (a, x) { return a + x; }, 0);
+          upper = " Her ay elle ayar yaparsan üst sınır " + pct((so / sf - 1) * 100) + ".";
+        }
+        return {
+          text: "<b>" + p.name + "</b>: mevsimlik iki konumlu ayar (yaz " + sys.seasonal.tilt_summer + "°, kış " +
+            sys.seasonal.tilt_winter + "°) <b>" + pct(g) + "</b> kazandırır." + upper +
+            " Bu yüzden motorlu tracker kazancının (" + pct(gain(p, "single_axis")) + ") yerini tutmaz." + tag,
+          kaynak: "systems.seasonal, seasonal_monthly.opt_poa"
+        };
+      }
+      case "karsilastir": {
+        if (!b) return { text: "Karşılaştırma için iki il adı yaz. Örnek: “Rize ile Mersin'i karşılaştır”.", kaynak: "" };
+        const y1 = sys.fixed.poa * state.pr, y2 = b.systems.fixed.poa * state.pr;
+        const fark = (y2 / y1 - 1) * 100;
+        return {
+          text: "<b>" + p.name + "</b> yıllık " + fmtKwh(y1) + " kWh/kWp · eğim " + p.tilt_opt + "° · tek eksen " +
+            pct(gain(p, "single_axis")) + "<br><b>" + b.name + "</b> yıllık " + fmtKwh(y2) + " kWh/kWp · eğim " +
+            b.tilt_opt + "° · tek eksen " + pct(gain(b, "single_axis")) + "<br>Fark: <b>" + b.name + " " +
+            pct(fark) + "</b> (" + nf.format(Math.round(Math.abs(y2 - y1))) + " kWh/kWp/yıl).",
+          kaynak: "systems.fixed.poa, tilt_opt"
+        };
+      }
+      case "en_iyi": {
+        const top = provs.slice().sort(function (a, c) { return c.systems.fixed.poa - a.systems.fixed.poa; }).slice(0, 5);
+        return {
+          text: "En yüksek yıllık verim: " + top.map(function (q, i) {
+            return (i + 1) + ". <b>" + q.name + "</b> " + fmtKwh(q.systems.fixed.poa * state.pr) + " kWh/kWp";
+          }).join(" · ") + ". Yer seçimi eğimden daha önemli: en iyi ile en kötü il arasında yaklaşık 2 kat fark var.",
+          kaynak: "81 il systems.fixed.poa × PR"
+        };
+      }
+      case "en_kotu": {
+        const low = provs.slice().sort(function (a, c) { return a.systems.fixed.poa - c.systems.fixed.poa; }).slice(0, 5);
+        return {
+          text: "En düşük verim: " + low.map(function (q, i) {
+            return (i + 1) + ". <b>" + q.name + "</b> " + fmtKwh(q.systems.fixed.poa * state.pr) + " kWh/kWp";
+          }).join(" · ") + ". Bu iller çoğunlukla Karadeniz'de; arazi gölgesi de eklenince PVGIS ile fark büyür.",
+          kaynak: "81 il systems.fixed.poa × PR"
+        };
+      }
+      case "geri_odeme": {
+        const extraKwh = (sys.single_axis.poa - sys.fixed.poa) * state.pr;
+        const extraTL = extraKwh * price;
+        if (!(extraTL > 0)) return { text: "Bu ilde tek eksen farkı yok; geri ödeme hesaplanamaz.", kaynak: "" };
+        const years = motor / extraTL;
+        return {
+          text: "<b>" + p.name + "</b>: tek eksen kWp başına yılda ~" + fmtKwh(extraKwh) + " kWh (~" +
+            nf.format(Math.round(extraTL)) + " TL) fazla üretir. Motor ek maliyeti " + nf.format(motor) +
+            " TL/kWp ise geri ödeme <b>" + nf1.format(years) + " yıl</b>. Panel ve bakım maliyeti de arttığı için gerçek süre daha uzundur." + tag,
+          kaynak: "systems.single_axis.poa, fiyat " + num(price) + " TL/kWh, motor " + nf.format(motor) + " TL/kWp"
+        };
+      }
+      case "co2": {
+        const kwh = sys.fixed.poa * kwp * state.pr;
+        const t = (kwh * state.co2) / 1000;
+        return {
+          text: "<b>" + p.name + "</b>, " + numKwp(kwp) + " kWp sabit sistemle yılda " + fmtKwh(kwh) + " kWh üretir. " +
+            "Emisyon faktörü " + nf2.format(state.co2) + " kgCO₂e/kWh ile <b>" + nf2.format(t) +
+            " ton CO₂</b> önlenir." + tag,
+          kaynak: "systems.fixed.poa × kWp × PR × emisyon; emisyon faktörü doğrulanmalı"
+        };
+      }
+      case "aylik_takvim": {
+        const se = p.seasonal || {};
+        if (!se.opt) return { text: "Aylık veri bulunamadı. <code>tools/06_seasonal.py</code> çalıştırılmalı.", kaynak: "" };
+        if (s.month) {
+          const i = s.month - 1;
+          const g = se.fixed[i] ? ((se.opt_poa[i] - se.fixed[i]) / se.fixed[i]) * 100 : 0;
+          return {
+            text: "<b>" + p.name + "</b> · " + MONTHS_LONG[i] + ": en iyi eğim <b>" + se.opt[i] + "°</b> (" + p.tilt_opt +
+              "° sabite göre " + pct(g) + "). O ay POA " + num(se.opt_poa[i]) + " kWh/m², sabit eğimle " + num(se.fixed[i]) + " kWh/m²." + tag,
+            kaynak: "seasonal_monthly.opt, opt_poa"
+          };
+        }
+        const sf = se.fixed.reduce(function (a, x) { return a + x; }, 0);
+        const so = se.opt_poa.reduce(function (a, x) { return a + x; }, 0);
+        const ss = se.seasonal.reduce(function (a, x) { return a + x; }, 0);
+        return {
+          text: "<b>" + p.name + "</b> aylık en iyi eğim: " + MONTHS.map(function (m, i) { return m + " " + se.opt[i] + "°"; }).join(", ") +
+            ". Her ay elle ayar üst sınırı " + pct((so / sf - 1) * 100) + "; gerçekçi yaz/kış ayarı " + pct((ss / sf - 1) * 100) + "." + tag,
+          kaynak: "seasonal_monthly"
+        };
+      }
+      case "dogrulama": {
+        const vr = DATA.validation;
+        const worst = (vr.rows || []).slice().sort(function (a, c) { return Math.abs(c.poa_diff_pct) - Math.abs(a.poa_diff_pct); }).slice(0, 3);
+        return {
+          text: "Model, PVGIS-SARAH2 uydu verisine karşı 81 ilde test edildi: ortalama eğim sapması <b>" +
+            num(vr.tilt_abs_mean, 2) + "°</b>, ±2° içinde " + vr.tilt_exact_within_2deg + "/" + vr.n +
+            "; ortalama POA hatası <b>%" + num(vr.poa_abs_mean_pct) + "</b> (medyan %" + num(vr.poa_abs_median_pct) + "). " +
+            "En çok sapan iller: " + worst.map(function (r) { return r.name + " " + pct(r.poa_diff_pct); }).join(", ") +
+            ". Sebep çoğunlukla PVGIS'in arazi ufuk gölgelenmesi; modelde yok.",
+          kaynak: "validation.json"
+        };
+      }
+      case "ulusal_fiyat": {
+        const ptf = DATA.national.ptf_try_mwh_mean;
+        const pz = CSVF.piyasa;
+        return {
+          text: "Ortalama piyasa takas fiyatı <b>" + nf.format(ptf) + " TL/MWh</b> (2018–2023)." +
+            (pz ? " " + pz.text : ""),
+          kaynak: "national.ptf_try_mwh_mean" + (pz ? " · csv_facts.piyasa" : ""),
+          warn: pz && pz.uyari ? pz.uyari : null
+        };
+      }
+      case "ulusal_uretim": {
+        const n = DATA.national;
+        const yrs = (n.years || []).map(function (y) { return y.year + ": " + nf1.format(y.solar_twh) + " TWh"; }).join(" · ");
+        const peakM = n.monthly_mwh.indexOf(Math.max.apply(null, n.monthly_mwh));
+        const peakH = n.hours.indexOf(Math.max.apply(null, n.hours));
+        return {
+          text: "Veri setindeki güneş üretimi: " + yrs + ". Aylık ortalama en yüksek " + MONTHS_LONG[peakM] +
+            " (" + nf.format(Math.round(n.monthly_mwh[peakM])) + " MWh), saatlik tepe " + String(peakH).padStart(2, "0") + ":00 civarı.",
+          kaynak: "national.years, monthly_mwh, hours",
+          warn: n.caveat
+        };
+      }
+      case "piyasa": case "hava": case "talep": case "toz": case "gunes_verisi": {
+        const f = CSVF[intent];
+        if (!f) return { text: "Bu konuda CSV özeti üretilemedi.", kaynak: "csv_facts.json" };
+        return { text: f.text, kaynak: f.kaynak, warn: f.uyari || null };
+      }
+      case "boyut": {
+        return {
+          text: "Panel sayısı panelin gücüne bağlı: <b>adet = kWp × 1000 / panel Wp</b>. Örnek: 550 Wp modülde " +
+            "10 kWp ≈ 19 panel. Alan için panel ölçüsünü kullan (yaklaşık 2 m²/panel), çatıda aralık ve gölge payı bırak. " +
+            "Yıllık üretimi il sayfasından al: kWh = POA × kWp × PR.",
+          kaynak: "formül; panel gücü kullanıcı girdisi"
+        };
+      }
+      case "tanim": {
+        const toks = qaTokens(s.raw || "");
+        const hits = [];
+        toks.forEach(function (t) { if (TERMS[t] && hits.indexOf(TERMS[t]) === -1) hits.push(TERMS[t]); });
+        if (hits.length) return { text: hits.join("<br>"), kaynak: "terim sözlüğü" };
+        return { text: Object.keys(TERMS).map(function (k) { return TERMS[k]; }).join("<br>"), kaynak: "terim sözlüğü" };
+      }
+      case "veri_yok": {
+        return {
+          text: "Bu araçta rüzgâr, hidroelektrik, nüfus, yarının hava tahmini veya fiyat tahmini verisi <b>yok</b>. " +
+            "Var olanlar: 81 il GES hesabı (NASA POWER 2023), PVGIS doğrulaması, ulusal üretim ve fiyat serisi (2018–2023), " +
+            "hava/talep/toz özetleri. Olmayan veriden cevap üretmem.",
+          kaynak: "kapsam denetimi"
+        };
+      }
+      default: {
+        return {
+          text: "Soruyu tam anlayamadım. Şunları deneyebilirsin:<br>" +
+            EXAMPLES.slice(0, 4).map(function (e) { return "• " + e; }).join("<br>"),
+          kaynak: "", warn: "Düşük güven"
+        };
+      }
+    }
+  }
+
+  function renderChat() {
+    if (!QA) return;
+    el("qaAcc").textContent = "%" + nf1.format(QA.accuracy * 100) + " (" + QA.intents.length + " niyet, " + QA.n_test + " test cümlesi)";
+    el("qaChips").innerHTML = EXAMPLES.map(function (e) {
+      return '<button class="chip" data-q="' + e.replace(/"/g, "&quot;") + '">' + e + "</button>";
+    }).join("");
+    el("chat").innerHTML = '<div class="msg bot">Merhaba. Veriyi ben hesaplarım: 81 il, PVGIS doğrulaması, ulusal üretim/fiyat ve CSV özetleri. ' +
+      'Bir il ve bir konu yaz; sayıyı veriden getireyim.<span class="src2">Model: kelime çantası + Naive Bayes, API yok.</span></div>';
+    el("qaNote").innerHTML = "Model " + QA.intents.length + " niyeti ve " + QA.vocab.length + " kelimeyi tanır. Test doğruluğu %" +
+      nf1.format(QA.accuracy * 100) + "; test cümleleri eğitim şablonlarından üretildiği için bu oran iyimserdir. Sayılar her zaman veriden hesaplanır.";
+    el("srcQa").innerHTML =
+      "<p><b>Adım 1:</b> soru normalize edilir (Türkçe büyük/küçük harf düzeltmesi, noktalama temizliği).</p>" +
+      "<p><b>Adım 2:</b> kelime çantası + Naive Bayes modeli niyeti bulur. Model <code>tools/08_qa_train.py</code> ile eğitildi; " +
+      QA.n_train + " eğitim, " + QA.n_test + " test cümlesi, " + QA.intents.length + " niyet, " + QA.vocab.length + " kelime.</p>" +
+      "<p><b>Adım 3:</b> il, ay ve sayı slotları kural ile çıkarılır (il adları, ay adları, “50 kwp”, “3000 tl/kwp”).</p>" +
+      "<p><b>Adım 4:</b> cevap şablonu veriden hesaplanır; her cevabın altında kaynak alan adı yazılır.</p>" +
+      "<p><b>Adım 5:</b> güven düşükse veya il bulunamazsa model “anlamadım” der, sayı uydurmaz.</p>";
+    const node = el("qaInput");
+    if (node) node.addEventListener("keydown", function (e) { if (e.key === "Enter") ask(el("qaInput").value); });
+  }
+
+  function ask(raw) {
+    const q = (raw || "").trim();
+    if (!q) return;
+    const chat = el("chat");
+    const u = document.createElement("div");
+    u.className = "msg me";
+    u.textContent = q;
+    chat.appendChild(u);
+    el("qaInput").value = "";
+
+    const slots = readSlots(q);
+    slots.raw = q;
+    const toks = qaTokens(q);
+    const pred = qaPredict(toks);
+    let a;
+    const onDomain = toks.some(function (t) { return DOMAIN[t]; });
+    const guarded = routeGuard(pred.intent, toks, slots);
+    if (!QA || pred.known === 0 || !onDomain) {
+      a = answerFor("bilinmeyen", slots);
+    } else if (guarded !== pred.intent) {
+      a = answerFor(guarded, slots);   // kural, modelden baskındır
+    } else if (pred.p < (QA.threshold || 0.5)) {
+      a = answerFor("bilinmeyen", slots);
+    } else {
+      a = answerFor(guarded, slots);
+    }
+    const div = document.createElement("div");
+    div.className = "msg bot" + (a.warn ? " warn" : "");
+    div.innerHTML = a.text + (a.kaynak ? '<span class="src2">Kaynak: ' + a.kaynak + "</span>" : "") +
+      (a.warn ? '<span class="src2">Not: ' + a.warn + "</span>" : "") +
+      (pred.known ? '<span class="src2">niyet: ' + guarded + " · güven %" + nf1.format(pred.p * 100) + "</span>" : "");
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
   /* ----------------------------------------------------------- başlat */
   renderKpis();
   renderNational();
@@ -912,6 +1325,7 @@ const DATA = __APP_DATA__;
   renderValidation();
   renderCalc();
   renderScen();
+  renderChat();
 })();
 </script>
 </body>

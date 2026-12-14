@@ -1,0 +1,25 @@
+{
+ "hava": {
+  "text": "İstanbul için veri seti 2.000 gün içeriyor. Ortalama sıcaklık 16,6 °C ortalama nem %72 ortalama bulutluluk %48 ortalama günlük ışınım 162 W/m² toplam yağış 3.607 mm.",
+  "kaynak": "Kaggle: Weather in Istanbul (günlük, 2021) — weather.csv",
+  "uyari": "Bu setin bulutluluk ve sıcaklık değerleri panel kaybı (derating) için kullanıldı; resmî istasyon verisi değil."
+ },
+ "gunes_verisi": {
+  "text": "Üçüncü ışınım kaynağı (15 dakikalık ölçüm) yıllık GHI toplamı: 2017: 1.761 kWh/m², 2018: 1.700 kWh/m², 2019: 1.741 kWh/m². Açık gökyüzü oranı (GHI / Clear-sky GHI) ortalama %80. En yüksek yıl 2017.",
+  "kaynak": "Kaggle: Solar Radiation and Meteorological Dataset (saatlik, 2017–2019) — 2017_2019.csv",
+  "uyari": "Bu setin konumu doğrulanmadı; bu yüzden 'Türkiye verisi' denemez. Sadece üçüncü kaynak kontrolü olarak kullanıldı."
+ },
+ "toz": {
+  "text": "İstanbul Kandilli hava kalitesi setinde PM10 ortalaması 29,1 µg/m³, en yüksek değer 110,8 µg/m³ (362 ölçüm). Toz, panelde tozlanma (soiling) kaybı yapar; bu yüzden PR varsayımında pay bırakıldı.",
+  "kaynak": "Kaggle: Marmara Air Quality Data 2024 – Istanbul Kandilli (MIT) — CSV"
+ },
+ "talep": {
+  "text": "Saatlik tüketim setinde yıllık toplam elektrik tüketimi: 2016: 274,9 TWh, 2017: 290,0 TWh, 2018: 292,2 TWh, 2019: 290,4 TWh, 2020: 165,5 TWh. En yüksek saatlik tüketim 47.062 MWh (26.07.2017).",
+  "kaynak": "Kaggle: Hourly Power Consumption of Turkey 2016–2020 (EXIST açık veri) — CSV"
+ },
+ "piyasa": {
+  "text": "Saatlik piyasa setinde ortalama PTF 996 TL/MWh. 2023 ortalaması 2.189 TL/MWh. En yüksek saatlik fiyat 4.800 TL/MWh (02.09.2022 09:00). Elektrik fiyatı yıldan yıla çok değiştiği için geri ödeme hesabı fiyata duyarlıdır.",
+  "kaynak": "Kaggle: Hourly energy data, Türkiye 2018–2023 (EPİAŞ/EXIST, CC BY-SA 4.0) — full_data.csv",
+  "uyari": "PTF toptan fiyattır; ev abonesinin ödediği fiyat değildir."
+ }
+}
