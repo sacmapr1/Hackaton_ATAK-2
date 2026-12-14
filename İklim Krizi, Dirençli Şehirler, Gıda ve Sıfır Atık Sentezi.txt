@@ -1,0 +1,401 @@
+BÜTÜNLEŞİK İKLİM DİRENCİ VE KAYNAK GÜVENLİĞİ ÖZETİ
+İklim Krizi Ekseninde Gıda Güvenliği, Dirençli Şehirler
+ve Sıfır Atık Yaklaşımı
+Üç Temel Çalışmanın Kapsamlı Sentezi: Riskler, Azaltım (Mitigation), Uyum (Adaptation) ve Uygulama
+Çerçevesi
+Yönetici Özeti: İklim krizi; tarladan sofraya gıda hijyenini, besin değerini ve erişimini bozan, yoğun
+nüfuslu şehirlerde ısı adası, ani sel ve su kıtlığını tetikleyen ve doğrusal üretim-tüketim modelinin ("al-yap-
+at") kaynak kırılganlıklarını büyüten çok katmanlı bir güvenlik krizidir. Bu kapsamlı sentez raporu; (1) gıda
+güvenliği ve tedarik zinciri risklerini, (2) şehirlerin hem emisyon kaynağı hem de kırılgan mağdur olarak
+kentsel direnç stratejilerini ve (3) sıfır atık / döngüsel ekonomi yaklaşımının sera gazı azaltımı (CO2, CH4)
+ile sistemik iklim güvenliğine katkılarını hiçbir ayrıntıyı dışarıda bırakmadan bütünleşik biçimde ele alır.
+Analiz Boyutu
+1. Gıda Güvenliği ve İklim
+İlişkisi
+2. İklime Dirençli Şehirler
+(Toplantı Notu)
+3. Sıfır Atık ve Döngüsel
+Ekonomi
+Temel Sorun ve
+Kırılganlık
+Sıcaklık, nem, sel ve
+kuraklığın patojenleri
+çoğaltması, soğuk zinciri
+kırması ve besin değerini
+düşürmesi.
+Şehirlerin
+enerji/ulaşım/sanayi ile krizin
+sebebi; betonlaşma ve eski
+altyapı ile en büyük mağduru
+olması.
+Doğrusal ekonominin aşırı
+hammadde tüketimi, gömülü
+karbon yükü ve düzenli
+depolama metan (CH4)
+salımı.
+Azaltım
+(Mitigation)
+Gıda kaybı ve israfının
+önlenmesiyle tarımsal
+enerji, gübre ve arazi
+kullanım emisyonlarının
+düşürülmesi.
+Bina enerji verimliliği, çatı
+GES, toplu taşıma, bisiklet
+yolları, elektrikli araçlar ve
+çöp gazı geri kazanımı.
+Kompost/biyogaz ile metan
+kesintisi; ikincil hammadde ile
+gömülü karbon ve ağır sanayi
+emisyonu azaltımı.
+Uyum &
+Güvenlik
+(Adaptation)
+Tesislerde akıllı erken uyarı
+sistemleri, kesintisiz soğuk
+zincir, su verimliliği ve
+dayanıklı tarım.
+Doğa temelli çözümler,
+geçirimsiz yüzeylerin
+dönüşümü, risk haritaları ve
+kırılgan grupların korunması.
+E-atık kentsel madenciliği,
+kompostla toprak su tutma
+kapasitesi ve drenaj
+tıkanıklıklarının önlenmesi.
+Sistemik
+Kesişim
+Kentsel elektrik kesintileri
+soğuk zinciri kırar; gıda
+atıkları depolamada metana
+dönüşür.
+Kentsel ısı adası enerji
+talebini ve kesintileri tetikler;
+atıklar yağmur suyu
+kanallarını tıkar.
+Organik atıktan üretilen
+kompost kuraklığa karşı
+tarımı besler; geri dönüşüm
+kent altyapısını korur.
+Bölüm 1: Gıda Güvenliği ve İklim İlişkisi
+Kavramsal Çerçeve: Gıda güvenliği; herkesin sağlıklı ve aktif bir yaşam sürdürebilmesi için yeterli,
+hijyenik ve besleyici gıdaya her zaman fiziksel ve ekonomik olarak ulaşabilmesidir. Küresel sıcaklık artışı,
+değişen yağış rejimleri ve aşırı hava olaylarıyla kendini gösteren iklim değişikliği ise gıdaların tarladaki
+üretiminden hasat, depolama, işleme ve lojistik aşamalarından geçerek sofraya ulaşana kadarki tüm
+hijyen, kalite ve erişim koşullarını doğrudan bozan küresel bir krizdir [1], [2], [3].
+İklim Krizi: Gıda, Dirençli Şehirler ve Sıfır Atık Sentezi
+Page 1 of 7
+1.1. İklim Değişikliğinin Gıda Güvenliği Üzerindeki Dört Temel Etki Mekanizması
+Bakteri ve Küf Zehri (Mikotoksin) Artışı: Ortam sıcaklığı ve bağıl nem yükseldikçe gıdalarda
+Salmonella ve E. coli gibi gıda kaynaklı salgınlara yol açan hastalık yapıcı (patojen) bakteriler çok daha
+kısa sürede ve yüksek yoğunlukta ürer. Bunun yanı sıra özellikle tahıllar, baklagiller ve kuruyemişlerde
+hasat öncesi ve depolama sürecinde kanserojen ve bağışıklık baskılayıcı etkiye sahip mikotoksin (küf
+zehri) oluşumu ciddi oranda artar.
+Su Kirliliği ve Kimyasal Kalıntı Riskleri: Şiddetli seller ve taşkınlar; kanalizasyon atıklarını,
+endüstriyel kimyasalları ve ağır metalleri tarım alanlarına ve sulama kaynaklarına taşıyarak ürünlerde
+doğrudan kontaminasyona yol açar. Tam tersi uçta yer alan kuraklık ise temiz su kıtlığı yaratarak gıda
+işleme tesislerinde ekipman ve yüzey hijyenini sağlamayı zorlaştırır. Ayrıca ısınan iklimle birlikte artan
+zararlı böcek ve bitki hastalıklarıyla mücadele için kullanılan yoğun tarım ilaçları (pestisitler), gıdalarda
+insan sağlığını tehdit eden kimyasal kalıntı bırakır.
+Soğuk Zincirin Bozulması ve Lojistik Kırılganlık: Aşırı sıcak hava dalgaları soğutma ekipmanlarının
+termal yükünü artırırken, iklim kaynaklı fırtına, sel ve şebeke aşırı yüklenmelerinin tetiklediği elektrik
+kesintileri depolama ve taşıma sırasındaki soğutma sistemlerini aksatır. Soğuk zincirdeki en kısa süreli
+sıcaklık sapmaları dahi et, süt ve taze ürünlerin hızla bozulmasına ve gıda zehirlenmelerine yol açar.
+Besin Değerinin Düşmesi ve Gıda Enflasyonu (Erişim Krizi): Kuraklık, dolu, don ve sel gibi aşırı
+hava olayları nedeniyle tarımsal verimin ve üretimin azalması gıda fiyatlarını yukarı çekerek özellikle
+dar gelirli kesimin sağlıklı gıdaya erişimini kısıtlar. Eş zamanlı olarak atmosferde artan karbondioksit
+(CO2) yoğunluğu, bitkilerin fotosentez dengesini değiştirerek buğday ve pirinç gibi temel tahılların
+protein, çinko ve demir gibi hayati mineral değerlerini düşürür (gizli açlık riski).
+1.2. Gıda Güvenliğinde Bütünleşik Çözüm Yaklaşımları
+Akıllı Erken Uyarı ve İzleme Sistemleri: Gıda üretim ve depolama tesislerinde sıcaklık, nem ve
+mikrobiyal risk eşiklerini gerçek zamanlı takip eden sensör tabanlı akıllı erken uyarı sistemlerinin
+kurulması.
+Kesintisiz Soğuk Zincir Altyapısı: Yedekli enerji sistemleri, yüksek yalıtımlı depolar ve iklim
+koşullarına dayanıklı soğutmalı lojistik araçlarıyla soğuk zincirin uçtan uca güçlendirilmesi.
+Su Verimliliği ve İklime Dayanıklı Tarım: Tarımda ve gıda tesislerinde su kaynaklarının geri kazanımı
+ve verimli kullanımı; kuraklığa ve zararlılara dayanıklı tohum, biyolojik mücadele ve iklime uyumlu tarım
+politikalarının uygulanması.
+Bölüm 2: İklime Dirençli Şehirler ve İklim Krizi (Toplantı Notu Detayları)
+Poyraz tarafından hazırlanan toplantı notu çerçevesinde şehirler, iklim krizinin tam merkezinde yer alır ve
+ikili bir rol üstlenir: Sebep olarak enerji tüketimi, motorlu ulaşım, binalar, sanayi ve kentsel atıklar
+aracılığıyla küresel sera gazı emisyonlarının büyük bölümünü üretirler; Mağdur olarak ise yoğun nüfus,
+geçirimsiz beton yüzeyler ve eski altyapı sistemleri nedeniyle aşırı hava olaylarının yıkıcı etkisini
+katlayarak yaşarlar. Kentsel direnç (resilience); bir şehrin sel, sıcak hava dalgası veya kuraklık gibi
+şokları karşılayıp ağır hasar almadan hızla toparlanabilme kapasitesidir ve iki ana kola ayrılır: emisyonları
+düşürmeye odaklanan azaltım (mitigation) ile kaçınılmaz iklim etkilerine hazırlanmayı hedefleyen uyum
+(adaptation).
+İklim Krizi: Gıda, Dirençli Şehirler ve Sıfır Atık Sentezi
+Page 2 of 7
+2.1. İklim Krizinin Şehirler Üzerindeki Yıkıcı Etkileri
+Kentsel Isı Adası ve Sıcak Hava Dalgaları: Asfalt yollar, beton binalar ve koyu renkli çatılar gündüz
+güneş enerjisini yoğun biçimde depolar ve geceleyin geri salar; bu nedenle şehir merkezleri çevredeki
+kırsal bölgelere göre belirgin biçimde daha sıcak kalır. Yeşil alanların yetersizliği ve yüksek binaların
+doğal rüzgâr koridorlarını kesmesi serinlemeyi engeller. Artan sıcaklık klima kullanımını tetikler; klima
+kullanımı ise elektrik talebini ve fosil kaynaklı emisyonları yükselterek sıcaklığı daha da artıran bir kısır
+döngü yaratır. Bu süreçten en ağır biçimde yaşlılar, çocuklar, açık alanda çalışan emekçiler ve
+yalıtımsız konutlarda yaşayan düşük gelirli mahalleler etkilenir.
+Sel ve Ani Taşkınlar: İklim değişikliğiyle birlikte yağış rejimi değişmekte; yağmur daha kısa sürelerde,
+çok daha şiddetli ve yoğun biçimde düşmektedir. Beton ve asfalt gibi geçirimsiz yüzeyler suyu toprağa
+sızdırmadığı için yüzey akışı hızla büyür ve mevcut yağmur suyu kanalları kapasite aşımına uğrar.
+Dere yataklarına yapılan kontrolsüz yapılaşma ve yetersiz drenaja sahip alt geçitler can ve mal kaybı
+riskini büyütür.
+Kuraklık ve Su Kıtlığı: Yağışların düzensizleşmesi ve artan sıcaklıkların buharlaşmayı hızlandırması
+baraj rezervlerini zorlar. Kentsel nüfus artışıyla yükselen su talebine, eski içme suyu şebekelerindeki
+fiziksel kayıp ve sızıntılar da eklendiğinde su kıtlığı derinleşir.
+Hava Kalitesinin Bozulması: Yüksek sıcaklıklar ve güneş ışığı, trafik ve sanayi kaynaklı kirleticilerle
+tepkimeye girerek yer seviyesi ozon ve ince partikül madde (PM) kirliliğini artırır; bu durum solunum ve
+kalp-damar hastalıkları riskini büyütür.
+Zincirleme Etki (Kaskad Riskler): Şehirlerde iklim riskleri birbirinden bağımsız gerçekleşmez. Şiddetli
+bir sıcak hava dalgası → aşırı klima kullanımı ve enerji talebi → trafo arızaları ve elektrik kesintisi → su
+pompalarının durması, soğuk zincirin kırılması ve sağlık krizi biçiminde birbirini tetikleyen zincirleme
+etkiler yaratır. Dirençli şehir planlaması bu sistemik bağları birlikte hesaba katmak zorundadır.
+2.2. Kentsel Direnci Artırma Stratejileri (Uyum ve Azaltım)
+Doğa Temelli Çözümler (Yeşil ve Mavi Altyapı): Kent ormanları, mahalle parkları ve ağaçlı caddeler
+gölgeleme ve evapotranspirasyon (buharlaşma-terleme) yoluyla doğal serinleme sağlar. Yeşil çatılar ve
+yeşil duvarlar bina yüzey sıcaklığını düşürür. Geçirimli zemin kaplamaları ve yağmur bahçeleri yağış
+suyunu düştüğü yerde toprağa emdirerek yüzey akışını azaltır; dere yataklarının ve doğal su toplama
+havzalarının yapılaşmaya karşı korunması taşkınları önler.
+Gri Altyapı ve Bina İyileştirmeleri: Binalarda ve kamu alanlarında yağmur suyu depolama (hasat) ve
+yeniden kullanım sistemleri, akıllı akustik/basınç sensörleriyle şebeke sızıntısı tespiti, gri/atık suyun
+arıtılarak park sulama veya sanayide yeniden kullanımı önceliklidir. Yeni ve mevcut binalarda ısı
+yalıtımı ile güneş ışığını yansıtan açık renkli soğuk çatı uygulamaları iç ortam sıcaklığını ve soğutma
+yükünü düşürür.
+Planlama, Yönetişim ve Sosyal Koruma: Mahalle bazlı çoklu tehlike risk haritaları çıkarılarak hangi
+mahallenin ısı, sel veya heyelana açık olduğu belirlenmelidir. Yaşlılar ve düşük gelirli bölgeler gibi
+kırılgan gruplara öncelik verilmeli; imar planları ve yapı yönetmelikleri iklim risklerine göre
+güncellenmeli; aşırı sıcaklar için kamusal serinleme merkezleri ve yerel afet/acil durum eylem planları
+oluşturulmalıdır.
+Dijital Çözümler ve Veri Odaklı İzleme: Uydu görüntüleri ve yer istasyonu sıcaklık verileriyle kentsel
+ısı adası haritalarının çıkarılması; yağış radarları ve yüzey geçirgenlik verileriyle sel riski tahmin
+modelleri kurulması; dere seviyeleri ve hava kalitesi için nesnelerin interneti (IoT) sensör ağları ve
+vatandaşlara anlık ulaşan erken uyarı bildirim sistemleri geliştirilmelidir.
+İklim Krizi: Gıda, Dirençli Şehirler ve Sıfır Atık Sentezi
+Page 3 of 7
+Azaltım (Emisyon Düşürme) ve Çift Fayda (Co-Benefits): Enerji alanında binalarda verimlilik, çatı
+güneş enerji santralleri (GES) ve temiz enerjiye geçiş; ulaşımda toplu taşımanın güçlendirilmesi,
+kesintisiz bisiklet yolları ve elektrikli araç altyapısı; atık yönetiminde kaynakta ayrıştırma, geri dönüşüm
+ve düzenli depolama sahalarında çöp gazı (metan) geri kazanımı temel adımlardır. Önemli bir stratejik
+ilke olarak pek çok çözüm iki tarafı birden çözer: örneğin kentsel ağaçlandırma hem mahalleyi
+serinletir (uyum) hem karbon tutar (azaltım); toplu taşıma yatırımı ise hem sera gazı emisyonunu hem
+de yerel hava kirliliğini aynı anda azaltır.
+2.3. Türkiye ve İstanbul Bağlamı, Açık Veri Kaynakları ve Toplantı Gündemi
+Türkiye ve İstanbul Dinamikleri: Türkiye, iklim değişikliğine küresel ölçekte en duyarlı bölgelerden biri
+olan Akdeniz havzasında yer almaktadır; bu nedenle sıcak hava dalgaları, tarımsal ve hidrolojik
+kuraklık ile orman yangınları sıklık ve şiddet kazanmaktadır. İstanbul özelinde öne çıkan dört temel risk
+alanı; baraj doluluk oranları ve su yönetimi, kısa süreli ani sağanaklar ve kentsel sel, yoğun
+yapılaşmaya bağlı ısı adası etkisi ile deniz seviyesi yükselmesi ve kıyı bölgelerinin kırılganlığıdır.
+Politika zemininde ise Türkiye'nin 2053 net sıfır emisyon hedefi ve 2025 yılında yürürlüğe giren
+İklim Kanunu, yerel yönetimlerin somut ve ölçülebilir iklim eylem planları hazırlamasını zorunlu ve
+stratejik kılmaktadır.
+Kullanılabilecek Doğrulanabilir Veri Kaynakları: Analiz ve projelerde kullanılacak her rakamın birincil
+kaynağından doğrulanması esastır: Open-Meteo ve NASA POWER (API anahtarı gerektirmeyen
+tarihsel ve güncel sıcaklık/yağış verileri), Copernicus / ERA5 (uzun dönemli küresel iklim yeniden
+analiz verileri), MGM (Meteoroloji Genel Müdürlüğü Türkiye yer istasyonu gözlemleri), İBB Açık Veri
+Portalı (İstanbul'a özel su tüketimi, baraj doluluğu, yeşil alan ve ulaşım CSV veri setleri) ve TÜİK
+(demografi, nüfus yoğunluğu ve kentleşme istatistikleri).
+Toplantıda Tartışılabilecek Dört Ana Soru: (1) Isı adası, ani sel ve su kıtlığı risklerinden hangisi
+elimizdeki veriyle en ikna edici biçimde gösterilebilir? (2) Önerilen çözümlerden hangileri hem emisyon
+azaltımı hem de iklim uyumu (çift fayda) sağlıyor? (3) Geliştirilecek çözüm tam olarak hangi mahalleye
+veya kırılgan kullanıcı grubuna doğrudan fayda sağlıyor? (4) Hangi iklim tehlikesine ait güvenilir veriye
+en hızlı ve kolay biçimde erişebiliriz?
+Bölüm 3: Sıfır Atık, Döngüsel Ekonomi ve İklim Güvenliği
+Sıfır Atık ve Döngüsel Sistem Perspektifi: Sıfır atık yaklaşımı, iklim krizini yalnızca bir çevre kirliliği veya
+çöp toplama sorunu olarak değil; doğrudan bir kaynak verimliliği, sera gazı azaltımı (mitigation) ve
+sistemik dayanıklılık (adaptation / iklim güvenliği) meselesi olarak ele alır. Geleneksel doğrusal "al-yap-at"
+ekonomisinin yerine geçen döngüsel sistemler; eko-tasarım, tamir / yeniden kullanım ve geri dönüşüm
+halkalarını kapalı tutarak sisteme dışarıdan giren birincil hammadde ihtiyacını ve dışarıya çıkan artık atık
+miktarını en aza indirir. COP 31 kapsamındaki iklim müzakereleri ve inovasyon projeleri de tam olarak bu
+emisyon azaltımı ile kaynak, gıda, su ve kentsel altyapı güvenliği kesişiminde şekillenmektedir.
+İklim Krizi: Gıda, Dirençli Şehirler ve Sıfır Atık Sentezi
+Page 4 of 7
+3.1. Sera Gazı Azaltımı ve Temel İklim Verileri (Mitigation)
+Kısa Vadeli Isınma ve Metan (CH4) Kontrolü: Küresel insan kaynaklı metan emisyonlarının genellikle
+%15–20 bandındaki bölümü katı atık depolama sahaları ve atık sulardan kaynaklanmaktadır [4].
+Düzenli depolama sahalarında oksijensiz (anaerobik) ortamda çürüyen organik atıklardan açığa çıkan
+metan gazı, 20 yıllık zaman ölçeğinde karbondioksite (CO2) kıyasla tipik olarak 80 kat daha yüksek
+küresel ısınma potansiyeline (GWP) sahiptir. Gıda ve bahçe atıklarının kaynağında ayrı toplanarak
+kompost veya biyogaz tesislerine yönlendirilmesi, bu güçlü kısa vadeli ısınma etkisini doğrudan
+kaynağında keser.
+Gömülü Karbon ve Küresel Döngüsellik Açığı: Döngüsel ekonomi literatüründe (ör. Circle Economy
+ve Ellen MacArthur Foundation analizleri), küresel sera gazı emisyonlarının yaklaşık %45–50'sinin
+yalnızca enerji üretimi ve ulaşımdan değil; doğrudan ürünlerin üretimi, hammadde çıkarımı, sanayi
+süreçleri ve arazi kullanımından kaynaklandığı belirtilir. Buna karşın küresel ekonomide kullanılan
+toplam hammaddelerin yalnızca %7–9 aralığındaki kısmı ikincil kaynaklardan geri kazanılmaktadır [5].
+İkincil hammadde kullanımı madencilik faaliyetlerini ve ağır sanayi enerji tüketimini doğrudan düşürür.
+Doğal Karbon Yutaklarının Korunması: Kağıt, karton ve ahşap ürünlerin geri kazanımı
+ormansızlaşma baskısını azaltarak mevcut orman ekosistemlerinin karbon tutma kapasitesini korurken;
+organik atıklardan üretilen kompostun tarım ve kent topraklarına karıştırılması toprak organik
+karbonunu artırarak doğal karbon tutulumunu (karbon sekestrasyonu) güçlendirir.
+3.2. İklim Güvenliği ve Sistemik Direnç Boyutları (Adaptation)
+İklim güvenliği; iklim değişikliğinin tetiklediği aşırı hava olayları, tedarik zinciri kesintileri, kaynak kıtlığı ve
+altyapı çöküşleri karşısında toplumların ve ekonomilerin ayakta kalabilme kapasitesini ifade eder:
+Kritik Hammadde ve Temiz Enerji Tedarik Güvenliği: İklim krizinin şiddetlendirdiği aşırı hava olayları
+küresel madencilik sahalarını ve lojistik ağlarını kesintiye uğratmaktadır. Elektronik atıklardan (e-atık)
+yürütülen kentsel madencilik ile lityum, kobalt, bakır ve nadir toprak elementlerinin geri kazanılması;
+güneş panelleri, rüzgar türbinleri ve batarya depolama teknolojileri için dışa ve birincil madenciliğe
+bağımlılığı azaltarak kritik mineral arz güvenliği sağlar.
+Gıda Sistemleri ve Toprak Güvenliği: Küresel gıda üretiminin yaklaşık üçte birinin tedarik zinciri veya
+tüketim aşamasında kayıp ve atığa dönüştüğü tahmin edilmektedir [6]. İklim kaynaklı kuraklık ve
+erozyon riskine karşı gıda atıklarından elde edilen kompostun kullanımı, tarım topraklarının organik
+madde oranını ve su tutma kapasitesini artırarak yerel gıda güvenliğini destekler; aynı zamanda fosil
+yakıt yoğun kimyasal gübrelere olan bağımlılığı azaltır.
+Kentsel Altyapı ve Sel/Afet Direnci: Şiddetli ve ani yağışların arttığı kıyı ve büyükşehir
+ekosistemlerinde düzensiz katı atık ve plastik birikimi, yağmur suyu drenaj kanallarını ve mazgalları
+tıkayarak kent içi taşkınları ve afet sonrası su kaynaklı salgın hastalık risklerini büyütür.
+Su Güvenliği: Düzenli veya vahşi depolama alanlarından sızan kirli suların (liçat) önlenmesi yeraltı su
+rezervlerini korurken, ikincil hammadde üretiminin (ör. geri dönüştürülmüş kağıt, metal veya plastik)
+birincil üretime kıyasla çok daha düşük su ayak izine sahip olması kuraklık baskısı altındaki havzalarda
+su güvenliğine doğrudan katkı sunar.
+3.3. Atık Kategorilerine Göre İklim ve Güvenlik Matrisi
+Aşağıdaki tablo, yaşam döngüsü analizlerindeki (LCA) tipik risk ve kazanım aralıklarını özetlemektedir
+(kesin tasarruf oranları tesis teknolojisine ve yerel elektrik üretim şebekesinin karbon yoğunluğuna göre
+değişkenlik gösterir):
+İklim Krizi: Gıda, Dirençli Şehirler ve Sıfır Atık Sentezi
+Page 5 of 7
+Atık Kategorisi
+İklim Güvenliği
+Riski
+Sıfır Atık
+Müdahalesi
+Temel İklim Kazancı
+(Tipik Aralık)
+İklim Güvenliği
+Katkısı
+Organik ve
+Gıda Atıkları
+Yüksek metan
+salımı, toprak
+organik karbon kaybı
+ve kuraklık
+kırılganlığı
+Kaynağında ayrı
+toplama, kompost
+ve biyogaz geri
+kazanımı
+Düzenli depolama
+metanında ciddi
+düşüş ve
+yenilenebilir enerji
+üretimi
+Kuraklığa karşı
+toprak direnci, yerel
+biyo-gübre arzı ve
+gıda güvenliği
+Metaller
+(Alüminyum,
+Çelik)
+Yüksek enerji
+yoğunluklu cevher
+madenciliği ve sanayi
+emisyonları
+Hurda toplama,
+ayırma ve ikincil
+ergitme
+Birincil cevher
+üretimine kıyasla
+genellikle %70–95
+aralığında enerji
+tasarrufu
+Ağır sanayi
+emisyonlarının ve
+madencilik kaynaklı
+arazi tahribatının
+azalması
+Plastik ve
+Ambalaj
+Fosil yakıt
+bağımlılığı, yakma
+emisyonları ve drenaj
+altyapısı tıkanmaları
+Tek kullanımlıkların
+azaltılması, yeniden
+dolum ve geri
+dönüşüm
+Petrokimya
+hammadde talebinde
+ve yakma kaynaklı
+CO2 salımında düşüş
+Fosil yakıt tedarik
+şoklarına karşı direnç
+ve kentsel taşkın
+riskinde azalma
+Kağıt, Karton
+ve Tekstil
+Ormansızlaşma,
+karbon yutaklarının
+kaybı ve yüksek
+tarımsal su tüketimi
+Kaynağında ayrı
+toplama, lif geri
+kazanımı ve
+endüstriyel simbiyoz
+Birincil kağıt
+üretimine göre
+genellikle %40–65
+civarında enerji
+tasarrufu
+Orman
+ekosistemlerinin,
+doğal karbon
+yutaklarının ve su
+rezervlerinin
+korunması
+Elektronik
+Atıklar (E-Atık)
+Kritik mineral tedarik
+şokları ve ağır metal
+kaynaklı su/toprak
+kirliliği
+Kentsel madencilik,
+bileşen onarımı ve
+değerli metal geri
+kazanımı
+Cevher
+madenciliğine göre
+çok daha düşük
+karbon ve su ayak izi
+Yenilenebilir enerji
+dönüşümü için kritik
+hammadde
+bağımsızlığı
+3.4. Projelerde Kullanılan Temel Ölçüm Göstergeleri ve COP 31 Hackathon Eksenleri
+Atık Saptırma Oranı (Diversion Rate): Düzenli depolama ve yakma tesislerine gönderilmek yerine
+yeniden kullanım, geri dönüşüm veya komposta yönlendirilen toplam atık yüzdesi.
+Kaçınılan Sera Gazı Emisyonu (tCO2e): Geri kazanılan her bir ton malzemenin, sıfırdan hammadde
+üretimine kıyasla engellediği ton karbondioksit eşdeğeri emisyon miktarı.
+Döngüsellik Oranı (Circularity Rate): Ekonomiye giren toplam hammaddeler içinde geri
+dönüştürülmüş malzemelerin payı (küresel ölçekte son yıllarda genellikle %7–9 bandında
+seyretmektedir).
+Kişi Başı Atık Üretim Yoğunluğu (kg/kişi/gün): Ekonomik faaliyet ve nüfus artışı ile atık üretimi
+arasındaki doğrusal bağın koparılıp koparılmadığını gösteren temel gösterge.
+Eksen 1 — Kayıp ve Hasar (Loss & Damage) Odaklı Kentsel Direnç: Aşırı hava olayları öncesinde
+ve sonrasında atık birikimini sensör veya görüntü işleme ile tespit ederek drenaj tıkanıklıklarını ve ikincil
+afet risklerini önleyen erken uyarı sistemleri.
+Eksen 2 — Kritik Hammadde Pasaportu ve E-Atık İzlenebilirliği: Batarya ve elektronik bileşenlerin
+yaşam döngüsünü takip ederek kritik minerallerin ülke veya bölge içinde kalmasını sağlayan dijital ürün
+pasaportu (DPP) modelleri.
+İklim Krizi: Gıda, Dirençli Şehirler ve Sıfır Atık Sentezi
+Page 6 of 7
+Eksen 3 — Tarım-Gıda Döngüsü ve Kuraklık Adaptasyonu: Kentlerdeki organik atık akışını
+yakındaki tarım havzalarının toprak nemi ve organik madde ihtiyacına göre eşleştiren veri tabanlı
+kompost dağıtım ağları.
+Eksen 4 — Doğrulanabilir Karbon ve Metan Azaltım Kredileri: Küçük ölçekli belediyelerin veya
+kampüslerin atık saptırma verilerini ölçülebilir tCO2e kazanımına dönüştürerek iklim finansmanına
+erişimini sağlayan izleme araçları.
+Bölüm 4: Birincil Kaynaklar ve Veri Setleri
+1. SETA Vakfı: Gıda Güvenliği, Gıda İsrafı ve İklim Diplomasisi: Tarladan Sofraya İklim Değişikliği ile Mücadele
+(setav.org).
+2. Diatek: İklim Değişikliğinin Gıda Hijyeni Üzerindeki Etkileri (diatek.com.tr).
+3. Mérieux NutriSciences Türkiye: İklim Değişikliği: Gıda Güvenliği Risklerini Artıran Bir Unsur
+(merieuxnutrisciences.com).
+4. UNEP & IPCC: Global Waste Management Outlook & Global Methane Assessment (küresel ve bölgesel atık
+miktarları, metan azaltım potansiyelleri ve senaryo analizleri) ile IPCC AR6 Working Group III — Bölüm 5 & 11
+(atık sektörü emisyon faktörleri ve talep yönlü döngüsel azaltım potansiyelleri).
+5. Circle Economy & Ellen MacArthur Foundation: Circularity Gap Report (küresel ve ulusal ölçekte malzeme
+döngüsellik oranları ve sektörel hammadde ayak izi verileri).
+6. Ulusal ve Uluslararası Veri Tabanları: FAO (gıda kayıp ve atık oranları), World Bank — What a Waste Global
+Database (kişi başı günlük atık üretimi, bileşimi ve bertaraf yöntemleri), TÜİK ve Çevre, Şehircilik ve İklim
+Değişikliği Bakanlığı (Türkiye belediye atık, geri kazanım, nüfus ve kentleşme istatistikleri), Open-Meteo, NASA
+POWER, Copernicus / ERA5, MGM ve İBB Açık Veri Portalı.
+İklim Krizi: Gıda, Dirençli Şehirler ve Sıfır Atık Sentezi
+Page 7 of 7

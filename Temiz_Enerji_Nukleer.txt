@@ -1,0 +1,218 @@
+Temiz Enerji Dönüşümü, İklim İlişkisi ve Nükleer Enerjinin 
+Konumu: Genişletilmiş Araştırma Raporu 
+Özet 
+Temiz enerji dönüşümü, enerji sisteminin fosil yakıtlardan arındırılması sürecidir ve iklim 
+değişikliğiyle mücadelenin merkezinde yer alır. Fosil yakıtlar küresel sera gazı emisyonlarının 
+%75'inden fazlasını ve CO₂ emisyonlarının yaklaşık %90'ını oluşturmaktadır. 2025 yılında güneş, 
+rüzgâr ve elektrikli araçlar küresel fosil CO₂ emisyonlarındaki artışın önemli bir kısmını telafi 
+etmiş olsa da, emisyonların zirve yapıp düşüşe geçmesi için temiz teknoloji yayılımının daha da 
+hızlanması gerekmektedir. Nükleer enerji, düşük yaşam döngüsü emisyonları ve kesintisiz baz 
+yük kapasitesiyle bu dönüşümde tamamlayıcı bir rol oynayabilir; ancak bu rol, inşa süreleri, 
+maliyetler ve iklim kaynaklı operasyonel riskler nedeniyle koşulludur. Bu rapor, üç temel soruyu 
+doğrulanmış veriler ışığında yanıtlamakta ve nükleerin "koşullu ama potansiyel olarak önemli" 
+bir araç olduğu sonucuna varmaktadır. 
+ 
+1. Temiz Enerji Dönüşümü Nedir? 
+Temiz enerji dönüşümü (veya enerji dönüşümü), enerji üretiminden tüketimine kadar tüm değer 
+zincirinde fosil yakıt bağımlılığını azaltarak karbonsuz bir sisteme geçiş sürecidir. Türkiye 
+Bilimler Akademisi (TÜBA), enerji dönüşümünü küresel ölçekte inceleyen "Yeni Enerji 
+Teknolojileri Raporu"nda bu süreci yenilenebilir enerji teknolojilerinin geliştirilmesi ve 
+yaygınlaştırılması ekseninde ele almaktadır. TÜBA'nın COP31 için hazırladığı sentez raporu ise 
+elektriğin küresel nihai enerji tüketimindeki payının yaklaşık %21 olduğunu ve yenilenebilir 
+enerjinin elektrik üretimindeki payının üçte birden yarıdan fazlaya çıkarılması gerektiğini 
+vurgulamaktadır. 
+Dönüşümün üç temel boyutu şunlardır: 
+●​ Yenilenebilir enerji: Rüzgâr, güneş ve biyokütle gibi kaynakların payının artırılması. Bu, 
+dağıtık üretim yapısını güçlendirerek yerel enerji dengelerini destekler. 
+●​ Elektrifikasyon: Fosil yakıtların yerine elektriğin kullanılması. Ulaşım, ısıtma ve sanayide 
+elektrikleşme, enerji sisteminin karbonsuzlaşması için kritik bir kolaylaştırıcıdır. 
+●​ Dijitalleşme: Şebeke yönetimi, talep tahmini ve enerji verimliliği için dijital araçların 
+kullanılması, değişken yenilenebilir kaynakların entegrasyonunu kolaylaştırır. 
+Bu dönüşüm yalnızca teknolojik bir geçiş değil; yatırım, politika, altyapı ve uzun vadeli planlama 
+gerektiren yapısal bir süreçtir. Şebeke altyapısı, depolama kapasitesi ve kritik teknolojilere 
+erişim, dönüşümün hızını belirleyen başlıca unsurlar arasındadır. 
+ 
+ 
+2. İklim Değişikliğiyle İlgisi Nedir? 
+Temiz enerji dönüşümü ile iklim değişikliği arasındaki ilişki iki yönlüdür: dönüşüm iklimi etkiler, 
+iklim de dönüşümün koşullarını şekillendirir. 
+2.1. Dönüşümün İklim Üzerindeki Etkisi 
+Fosil yakıtlar (kömür, petrol ve doğalgaz), küresel sera gazı emisyonlarının %75'inden 
+fazlasından ve tüm CO₂ emisyonlarının yaklaşık %90'ından sorumludur. Bu nedenle enerji 
+sektörü, iklim hedeflerine ulaşmada öncelikli sektör konumundadır. 
+Temiz teknolojilerin emisyon azaltıcı etkisi ölçülebilir düzeydedir. 2025 yılına ilişkin 
+değerlendirmeler, güneş ve rüzgâr enerjisinin tek başına yaklaşık 4,1 gigaton CO₂ emisyonunu 
+telafi ettiğini göstermektedir. Uluslararası Enerji Ajansı (IEA), 2019'dan bu yana devreye alınan 
+güneş, rüzgâr, nükleer, elektrikli araç ve ısı pompalarının 2025'te yıllık 35 exajoule'den fazla fosil 
+yakıt talebini önlediğini tahmin etmektedir; bu, küresel fosil kullanımının yaklaşık %7'sine karşılık 
+gelmektedir. Ancak bu telafi henüz emisyonları zirveye taşıyıp düşüşe geçirmek için yeterli 
+değildir; daha hızlı bir temiz teknoloji yayılımı gerekmektedir. 
+2.2. İklimin Dönüşüm Üzerindeki Etkisi 
+İklim değişikliği, enerji altyapısını doğrudan tehdit etmektedir. Sıcak dalgaları, kuraklık, sel ve 
+azalan soğutma suyu erişimi hem termik hem de nükleer santrallerin operasyonunu 
+kısıtlamaktadır. Değişken yenilenebilir kaynaklar (güneş ve rüzgâr) hava koşullarına bağımlı 
+olduğundan, iklim değişikliğinin yarattığı öngörülemezlik şebeke istikrarı için ek bir zorluk 
+oluşturur. Bu iki yönlü ilişki, enerji planlamasının yalnızca emisyon azaltımını değil, aynı 
+zamanda iklim direncini de gözetmesi gerektiğini ortaya koymaktadır. 
+ 
+3. Nükleer Enerji Nasıl Değerlendirilmelidir? 
+Nükleer enerji, temiz enerji dönüşümünde ne mutlak bir zorunluluk ne de göz ardı edilebilir bir 
+seçenek olarak değerlendirilmelidir. Kanıtlar, potansiyel faydalar ile uygulama kısıtları arasında 
+koşullu bir denge olduğunu göstermektedir. 
+3.1. İklim ve Dönüşüm Açısından Potansiyel Katkılar 
+Düşük yaşam döngüsü emisyonları. Nükleer enerjinin sera gazı emisyonları, uranyum 
+madenciliğinden tesis sökümüne kadar tüm yaşam döngüsü dikkate alındığında 
+değerlendirilmelidir. Ulusal Araştırma Konseyi (NRC) tarafından derlenen karşılaştırmalı verilere 
+göre, nükleer elektriğin yaşam döngüsü emisyonları, rüzgâr ve güneş gibi yenilenebilir 
+kaynaklarla aynı büyüklük mertebesindedir. Bazı analizler, nükleerin santral kaynaklı "gömülü" 
+emisyonlarının güneş PV'sinden düşük olduğunu, ancak genel yaşam döngüsü emisyonlarının 
+yenilenebilir kaynaklarla karşılaştırılabilir düzeyde kaldığını göstermektedir. Operasyon sırasında 
+doğrudan CO₂ salımı yoktur. 
+Kesintisiz baz yük kapasitesi. Nükleer santraller hava koşullarından bağımsız olarak neredeyse 
+kesintisiz çalışabilir. Bu özellik, güneş ve rüzgârın değişkenliğini dengeleyerek fosil yakıt yedek 
+kapasitesine bağımlılığı azaltabilir. IEA'nın Electricity 2026 raporuna göre, yenilenebilir enerji ve 
+nükleer enerjinin küresel elektrik üretimindeki birleşik payının 2030 yılına kadar %50'ye ulaşması 
+beklenmektedir. IEA, nükleeri "kesintisiz güvenilir bir güç kaynağı" olarak tanımlamakta ve 
+yenilenebilir enerjiyle birlikte temiz enerjinin "iki sütunu" olarak nitelendirmektedir. 
+Sert dekarbonize olan sektörler. Nükleer enerji yalnızca elektrik üretimiyle sınırlı değildir. Yüksek 
+sıcaklık reaktörleri ve küçük modüler reaktörler (SMR'ler), çelik, çimento ve kimya gibi zor 
+dekarbonize olan sektörlerde proses ısısı sağlayabilir; ayrıca hidrojen üretimi ve deniz 
+taşımacılığı gibi alanlarda kullanılabilir. 
+İklim senaryolarındaki yeri. Hükümetlerarası İklim Değişikliği Paneli'nin (IPCC) Altıncı 
+Değerlendirme Raporu'na (AR6) dayanan analizler, 1,5°C ve 2°C hedefleriyle uyumlu düşük 
+karbonlu senaryoların çoğunda küresel nükleer elektrik üretiminin 2050 yılına kadar iki katına 
+veya daha fazlasına çıkması gerektiğini ortaya koymaktadır. IPCC AR6 WG3 raporuna göre, 
+1,5°C senaryolarında 2050 yılı nükleer kapasitesi 100–1.400 GWe aralığında değişmekte olup 
+medyan değer yaklaşık 580 GWe'dir. Bu, nükleerin tek başına yeterli olduğu anlamına gelmez; 
+senaryoların çoğunda yenilenebilir enerji çok daha büyük bir paya sahiptir. 
+3.2. Kısıtlar ve Koşullar 
+İnşa süresi ve maliyet sorunu. Batılı ülkelerde nükleer projeler ciddi gecikmeler ve maliyet 
+aşımlarıyla karşılaşmaktadır. ABD ve İngiltere'de inşaat süreleri 15 ila 19 yılı bulmakta, bütçe 
+aşımları 50 milyar doları aşabilmektedir. Birleşik Krallık'taki Hinkley Point C projesi, 2015'teki 18 
+milyar sterlinlik başlangıç tahminine kıyasla 2030'dan önce devreye alınamayacak ve ek 2,5 
+milyar avroluk bir gecikme maliyeti öngörülmektedir. Bir nükleer reaktörün 15+ yılda 
+tamamlanması, 2 yılda tamamlanabilen bir yenilenebilir projeyle aynı iklim yatırımı değildir. 
+Nükleerin iklim katkısı, "zamanında ve ölçeklenebilir" olması koşuluna bağlıdır. 
+İklim kaynaklı operasyonel riskler. Kuraklık ve azalan nehir akışları, soğutma suyuna bağımlı 
+nükleer santraller için doğrudan kısıt oluşturmaktadır. İklim değişikliği şiddetlendikçe, nükleerin 
+iklim gerekçesi güçlenirken aynı zamanda operasyonel koşulları zorlaşmaktadır. Bu paradoks, 
+nükleer planlamasında iklim direncinin ayrı bir boyut olarak ele alınmasını gerektirir. 
+Atık ve düzenleme bağımlılıkları. Nükleer enerji, atık yönetimi, zenginleştirme ve yakıt tedariki 
+gibi alanlarda uzun vadeli kurumsal ve düzenleyici bağımlılıklar yaratmaktadır. Bu bağımlılıklar, 
+nükleerin "temiz" niteliğini gölgelemez; ancak yönetişim kapasitesi zayıf olan ülkelerde 
+uygulama riskini artırır. 
+3.3. Politika ve Denge Değerlendirmesi 
+Nükleer enerjiye yönelik politik irade son yıllarda artmıştır. COP28'de 25 ülke tarafından 
+başlatılan ve 2050'ye kadar küresel nükleer kapasiteyi üç katına çıkarmayı hedefleyen "Nükleer 
+Enerjiyi Üç Katına Çıkarma Deklarasyonu"na 2025 sonu itibarıyla 33 ülke katılmıştır. Bu taahhüt, 
+nükleerin küresel net sıfır hedeflerindeki rolünün tanındığını göstermektedir. Ancak 
+deklarasyonun somut inşa kapasitesine dönüşüp dönüşmeyeceği, ülke koşullarına ve politika 
+sürekliliğine bağlıdır. 
+Tablo 1: Nükleer Enerjinin Temiz Enerji Dönüşümündeki Konumu – Fayda 
+ve Kısıt Dengesi 
+Boyut 
+Potansiyel Katkı 
+Temel Kısıt 
+Değerlendirme 
+Yaşam döngüsü 
+emisyonları 
+Rüzgâr ve güneşle 
+aynı mertebede; 
+operasyonda sıfır 
+CO₂ 
+Madencilik ve 
+inşaatta gömülü 
+emisyonlar 
+İklim açısından 
+uygun, ancak "sıfır 
+emisyonlu" değil 
+Kapasite faktörü 
+%90'a varan 
+kesintisiz baz yük 
+Hava koşullarından 
+bağımsız olması 
+avantaj 
+Şebeke istikrarı için 
+değerli tamamlayıcı 
+Devreye alma hızı 
+Ölçekli karbon 
+azaltımı potansiyeli 
+Batı'da 15–19 yıl 
+inşa süresi; maliyet 
+aşımları 
+Zamanında devreye 
+alma kritik koşul 
+Sektörel kapsam 
+Elektrik, ısı, 
+hidrojen, SMR'ler 
+Ticari olgunluk ve 
+ölçeklenme 
+belirsizliği 
+Uzun vadeli 
+potansiyel, kısa 
+vadede sınırlı 
+Politika desteği 
+COP28 
+Deklarasyonu (33 
+ülke); IEA ve IPCC 
+senaryoları 
+Uygulama 
+kapasitesi ve 
+finansman 
+İrade artıyor, hayata 
+geçirme belirsiz 
+İklim direnci 
+Düşük karbonlu arz 
+güvenliği 
+Soğutma suyu 
+bağımlılığı; kuraklık 
+riski 
+İklim değişikliğiyle 
+paradoksal ilişki 
+4. Sonuç ve Öneriler 
+Temiz enerji dönüşümü, iklim değişikliğiyle mücadelenin vazgeçilmez bir bileşenidir. Fosil 
+yakıtların sera gazı emisyonlarındaki baskın payı, enerji sektörünü öncelikli müdahale alanı 
+haline getirmektedir. 2025 verileri, güneş ve rüzgârın emisyon artışını kısmen telafi ettiğini 
+gösterse de, emisyonların zirve yapıp düşüşe geçmesi için temiz teknoloji yayılımının hızlanması 
+gerekmektedir. 
+Nükleer enerji, bu dönüşümde koşullu ama potansiyel olarak önemli bir rol oynamaktadır. Düşük 
+yaşam döngüsü emisyonları, kesintisiz kapasitesi ve IPCC senaryolarındaki yeri, nükleeri iklim 
+hedefleri açısından değerli kılmaktadır. Ancak Batı'daki inşa süreleri ve maliyet aşımları, 
+nükleerin "zamanında" devreye alınması koşulunu öne çıkarmaktadır. Nükleer, yenilenebilir 
+enerjinin yerine geçen bir seçenek olarak değil, onunla entegre çalışan bir tamamlayıcı olarak 
+konumlandırıldığında anlamlı bir katkı sunabilir. 
+Politika önerileri şunlardır: 
+1.​ Teknoloji tarafsızlığı ilkesi: İklim hedeflerine ulaşmada tüm düşük karbonlu seçenekler 
+(yenilenebilir, nükleer, depolama, verimlilik) aynı çerçevede değerlendirilmeli; ancak 
+kaynak tahsisi, devreye alma hızı ve maliyet-etkinlik kriterlerine göre yapılmalıdır. 
+2.​ Nükleerde uygulama kapasitesinin güçlendirilmesi: Nükleerin iklim katkısı, inşa 
+sürelerinin kısaltılmasına ve maliyet disiplininin sağlanmasına bağlıdır. SMR'ler bu 
+açıdan umut verici olsa da ticari olgunlukları henüz kanıtlanmamıştır. 
+3.​ İklim direncinin enerji planlamasına entegrasyonu: Hem yenilenebilir hem de nükleer 
+altyapı, artan sıcaklık, kuraklık ve aşırı hava olaylarına karşı dayanıklılık gözetilerek 
+planlanmalıdır. 
+4.​ Şebeke ve depolama yatırımlarının önceliklendirilmesi: Değişken yenilenebilir 
+kapasitesinin artması, şebeke esnekliği ve depolama kapasitesini zorunlu kılmaktadır; bu 
+yatırımlar nükleerden bağımsız olarak gereklidir. 
+ 
+Kaynakça 
+1.​ United Nations. "Causes and Effects of Climate Change." (Fosil yakıtların sera gazı 
+emisyonlarındaki %75+ ve CO₂'deki %90 payı). 
+2.​ TÜBA. Yeni Enerji Teknolojileri Raporu (2025) ve COP31 Eylem Gündemi Sentez Raporu 
+(2026). 
+3.​ Nature Climate Change. "A further acceleration of clean energy is needed for global CO2 
+emissions to peak and decline." (2026). 
+4.​ IEA. Electricity 2026. (Yenilenebilir + nükleerin 2030'da %50 payı). 
+5.​ IPCC AR6 WG3 ve IAEA. Nuclear Energy in Mitigation Pathways to Net Zero (2025). 
+(1,5°C/2°C senaryolarında nükleerin iki katına çıkması; kapasite aralığı 100–1.400 GWe). 
+6.​ World Nuclear Association / Nuclear Engineering International. "Declaration to Triple 
+Nuclear Energy" (COP28'de 25 ülke; 2025 sonunda 33 ülke). 
+7.​ NRC (derleme) ve sektör raporları. Nükleer yaşam döngüsü emisyonlarının yenilenebilir 
+kaynaklarla karşılaştırması. 
+8.​ Türkiye kamu ve sektör kaynakları. Batı'da nükleer inşaat süreleri (15–19 yıl) ve bütçe 
+aşımları (50 milyar $+); Hinkley Point C örneği. 
+9.​ IEA verilerine dayanan analizler. 2019–2025 arası temiz teknolojilerin önlediği fosil yakıt 
+talebi (35+ EJ) ve emisyonlar (3 Gt CO₂). 
+10.​2025 verilerine dayalı değerlendirmeler. Güneş ve rüzgârın telafi ettiği emisyon miktarı 
+(~4,1 Gt CO₂). 
+ 

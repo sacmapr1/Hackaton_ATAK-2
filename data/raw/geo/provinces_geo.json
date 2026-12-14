@@ -1,0 +1,650 @@
+[
+ {
+  "geonameid": 325361,
+  "name": "Adana",
+  "lat": 36.985,
+  "lon": 35.28809,
+  "admin1": "81",
+  "population": 2274106
+ },
+ {
+  "geonameid": 325329,
+  "name": "Adıyaman",
+  "lat": 37.75,
+  "lon": 38.25,
+  "admin1": "02",
+  "population": 611037
+ },
+ {
+  "geonameid": 325302,
+  "name": "Afyonkarahisar",
+  "lat": 38.75,
+  "lon": 30.66667,
+  "admin1": "03",
+  "population": 747555
+ },
+ {
+  "geonameid": 443185,
+  "name": "Aksaray",
+  "lat": 38.36503,
+  "lon": 34.0142,
+  "admin1": "75",
+  "population": 433055
+ },
+ {
+  "geonameid": 752014,
+  "name": "Amasya",
+  "lat": 40.72619,
+  "lon": 35.8867,
+  "admin1": "05",
+  "population": 338267
+ },
+ {
+  "geonameid": 323784,
+  "name": "Ankara",
+  "lat": 39.92063,
+  "lon": 32.85403,
+  "admin1": "68",
+  "population": 5782285
+ },
+ {
+  "geonameid": 323776,
+  "name": "Antalya",
+  "lat": 36.76984,
+  "lon": 31.90215,
+  "admin1": "07",
+  "population": 2688004
+ },
+ {
+  "geonameid": 862470,
+  "name": "Ardahan",
+  "lat": 41.08333,
+  "lon": 42.83333,
+  "admin1": "86",
+  "population": 92481
+ },
+ {
+  "geonameid": 751816,
+  "name": "Artvin",
+  "lat": 41.16667,
+  "lon": 41.83333,
+  "admin1": "08",
+  "population": 169403
+ },
+ {
+  "geonameid": 322819,
+  "name": "Aydın",
+  "lat": 37.75,
+  "lon": 28.0,
+  "admin1": "09",
+  "population": 1148241
+ },
+ {
+  "geonameid": 325163,
+  "name": "Ağrı",
+  "lat": 39.66667,
+  "lon": 43.16667,
+  "admin1": "04",
+  "population": 510626
+ },
+ {
+  "geonameid": 322164,
+  "name": "Balıkesir",
+  "lat": 39.75,
+  "lon": 28.0,
+  "admin1": "10",
+  "population": 1257590
+ },
+ {
+  "geonameid": 862467,
+  "name": "Bartın",
+  "lat": 41.58333,
+  "lon": 32.5,
+  "admin1": "87",
+  "population": 203351
+ },
+ {
+  "geonameid": 443186,
+  "name": "Batman",
+  "lat": 38.0,
+  "lon": 41.33333,
+  "admin1": "76",
+  "population": 634491
+ },
+ {
+  "geonameid": 862471,
+  "name": "Bayburt",
+  "lat": 40.25943,
+  "lon": 40.22624,
+  "admin1": "77",
+  "population": 84241
+ },
+ {
+  "geonameid": 321122,
+  "name": "Bilecik",
+  "lat": 40.0,
+  "lon": 30.16667,
+  "admin1": "11",
+  "population": 228673
+ },
+ {
+  "geonameid": 321079,
+  "name": "Bingöl",
+  "lat": 39.08333,
+  "lon": 40.83333,
+  "admin1": "12",
+  "population": 282556
+ },
+ {
+  "geonameid": 321022,
+  "name": "Bitlis",
+  "lat": 38.34201,
+  "lon": 42.39134,
+  "admin1": "13",
+  "population": 353988
+ },
+ {
+  "geonameid": 750510,
+  "name": "Bolu",
+  "lat": 40.64131,
+  "lon": 31.58216,
+  "admin1": "14",
+  "population": 320824
+ },
+ {
+  "geonameid": 320390,
+  "name": "Burdur",
+  "lat": 37.5,
+  "lon": 30.0,
+  "admin1": "15",
+  "population": 273799
+ },
+ {
+  "geonameid": 750268,
+  "name": "Bursa",
+  "lat": 40.14201,
+  "lon": 29.15672,
+  "admin1": "16",
+  "population": 3194720
+ },
+ {
+  "geonameid": 317106,
+  "name": "Denizli",
+  "lat": 37.84016,
+  "lon": 29.06982,
+  "admin1": "20",
+  "population": 1056332
+ },
+ {
+  "geonameid": 316540,
+  "name": "Diyarbakır",
+  "lat": 37.96152,
+  "lon": 40.23193,
+  "admin1": "21",
+  "population": 1804880
+ },
+ {
+  "geonameid": 865521,
+  "name": "Düzce",
+  "lat": 40.83333,
+  "lon": 31.16667,
+  "admin1": "93",
+  "population": 415622
+ },
+ {
+  "geonameid": 747711,
+  "name": "Edirne",
+  "lat": 41.25,
+  "lon": 26.66667,
+  "admin1": "22",
+  "population": 414714
+ },
+ {
+  "geonameid": 315807,
+  "name": "Elâzığ",
+  "lat": 38.73695,
+  "lon": 39.17725,
+  "admin1": "23",
+  "population": 591497
+ },
+ {
+  "geonameid": 315372,
+  "name": "Erzincan",
+  "lat": 39.75,
+  "lon": 39.5,
+  "admin1": "24",
+  "population": 239223
+ },
+ {
+  "geonameid": 315367,
+  "name": "Erzurum",
+  "lat": 40.0,
+  "lon": 41.5,
+  "admin1": "25",
+  "population": 749754
+ },
+ {
+  "geonameid": 315201,
+  "name": "Eskişehir",
+  "lat": 39.66667,
+  "lon": 31.16667,
+  "admin1": "26",
+  "population": 906617
+ },
+ {
+  "geonameid": 314829,
+  "name": "Gaziantep",
+  "lat": 37.08333,
+  "lon": 37.33333,
+  "admin1": "83",
+  "population": 2154051
+ },
+ {
+  "geonameid": 746878,
+  "name": "Giresun",
+  "lat": 40.5,
+  "lon": 38.5,
+  "admin1": "28",
+  "population": 450862
+ },
+ {
+  "geonameid": 746423,
+  "name": "Gümüşhane",
+  "lat": 40.25,
+  "lon": 39.58333,
+  "admin1": "69",
+  "population": 142617
+ },
+ {
+  "geonameid": 312888,
+  "name": "Hakkari",
+  "lat": 37.58333,
+  "lon": 44.16667,
+  "admin1": "70",
+  "population": 282191
+ },
+ {
+  "geonameid": 312394,
+  "name": "Hatay",
+  "lat": 36.5,
+  "lon": 36.25,
+  "admin1": "31",
+  "population": 1562185
+ },
+ {
+  "geonameid": 311071,
+  "name": "Isparta",
+  "lat": 38.0,
+  "lon": 31.0,
+  "admin1": "33",
+  "population": 446409
+ },
+ {
+  "geonameid": 443184,
+  "name": "Iğdır",
+  "lat": 39.91667,
+  "lon": 44.0,
+  "admin1": "88",
+  "population": 203594
+ },
+ {
+  "geonameid": 310858,
+  "name": "Kahramanmaraş",
+  "lat": 38.0,
+  "lon": 37.0,
+  "admin1": "46",
+  "population": 1177436
+ },
+ {
+  "geonameid": 862468,
+  "name": "Karabük",
+  "lat": 41.25,
+  "lon": 32.5,
+  "admin1": "89",
+  "population": 252058
+ },
+ {
+  "geonameid": 443187,
+  "name": "Karaman",
+  "lat": 37.08333,
+  "lon": 33.25,
+  "admin1": "78",
+  "population": 260838
+ },
+ {
+  "geonameid": 743942,
+  "name": "Kars",
+  "lat": 40.41667,
+  "lon": 43.08333,
+  "admin1": "84",
+  "population": 272300
+ },
+ {
+  "geonameid": 743881,
+  "name": "Kastamonu",
+  "lat": 41.5,
+  "lon": 33.66667,
+  "admin1": "37",
+  "population": 381991
+ },
+ {
+  "geonameid": 308463,
+  "name": "Kayseri",
+  "lat": 38.73695,
+  "lon": 35.49683,
+  "admin1": "38",
+  "population": 1452458
+ },
+ {
+  "geonameid": 443213,
+  "name": "Kilis",
+  "lat": 36.73,
+  "lon": 37.14,
+  "admin1": "90",
+  "population": 147919
+ },
+ {
+  "geonameid": 742865,
+  "name": "Kocaeli",
+  "lat": 40.91667,
+  "lon": 29.91667,
+  "admin1": "41",
+  "population": 2079072
+ },
+ {
+  "geonameid": 306569,
+  "name": "Konya",
+  "lat": 38.16667,
+  "lon": 32.5,
+  "admin1": "71",
+  "population": 2296347
+ },
+ {
+  "geonameid": 305267,
+  "name": "Kütahya",
+  "lat": 39.25,
+  "lon": 29.5,
+  "admin1": "43",
+  "population": 580701
+ },
+ {
+  "geonameid": 743165,
+  "name": "Kırklareli",
+  "lat": 41.66667,
+  "lon": 27.5,
+  "admin1": "39",
+  "population": 379031
+ },
+ {
+  "geonameid": 443188,
+  "name": "Kırıkkale",
+  "lat": 39.83333,
+  "lon": 33.75,
+  "admin1": "79",
+  "population": 277046
+ },
+ {
+  "geonameid": 307513,
+  "name": "Kırşehir",
+  "lat": 39.33333,
+  "lon": 34.16667,
+  "admin1": "40",
+  "population": 244546
+ },
+ {
+  "geonameid": 304919,
+  "name": "Malatya",
+  "lat": 38.5,
+  "lon": 38.0,
+  "admin1": "44",
+  "population": 812580
+ },
+ {
+  "geonameid": 304825,
+  "name": "Manisa",
+  "lat": 38.83333,
+  "lon": 28.16667,
+  "admin1": "45",
+  "population": 1468279
+ },
+ {
+  "geonameid": 304794,
+  "name": "Mardin",
+  "lat": 37.31775,
+  "lon": 40.71533,
+  "admin1": "72",
+  "population": 870374
+ },
+ {
+  "geonameid": 311728,
+  "name": "Mersin",
+  "lat": 36.86204,
+  "lon": 34.65088,
+  "admin1": "32",
+  "population": 1954279
+ },
+ {
+  "geonameid": 304183,
+  "name": "Muğla",
+  "lat": 37.23033,
+  "lon": 28.35571,
+  "admin1": "48",
+  "population": 1048185
+ },
+ {
+  "geonameid": 304041,
+  "name": "Muş",
+  "lat": 39.0,
+  "lon": 41.75,
+  "admin1": "49",
+  "population": 399202
+ },
+ {
+  "geonameid": 303830,
+  "name": "Nevşehir",
+  "lat": 38.91667,
+  "lon": 34.66667,
+  "admin1": "50",
+  "population": 310011
+ },
+ {
+  "geonameid": 303826,
+  "name": "Niğde",
+  "lat": 37.83333,
+  "lon": 34.75,
+  "admin1": "73",
+  "population": 365419
+ },
+ {
+  "geonameid": 741098,
+  "name": "Ordu",
+  "lat": 40.90858,
+  "lon": 37.68448,
+  "admin1": "52",
+  "population": 763190
+ },
+ {
+  "geonameid": 443183,
+  "name": "Osmaniye",
+  "lat": 37.23525,
+  "lon": 36.24596,
+  "admin1": "91",
+  "population": 559405
+ },
+ {
+  "geonameid": 740481,
+  "name": "Rize",
+  "lat": 40.90443,
+  "lon": 40.89489,
+  "admin1": "53",
+  "population": 344016
+ },
+ {
+  "geonameid": 740352,
+  "name": "Sakarya",
+  "lat": 40.75,
+  "lon": 30.58333,
+  "admin1": "54",
+  "population": 1080080
+ },
+ {
+  "geonameid": 740263,
+  "name": "Samsun",
+  "lat": 41.25,
+  "lon": 36.33333,
+  "admin1": "55",
+  "population": 1368488
+ },
+ {
+  "geonameid": 300821,
+  "name": "Siirt",
+  "lat": 37.96152,
+  "lon": 41.9458,
+  "admin1": "74",
+  "population": 331311
+ },
+ {
+  "geonameid": 739598,
+  "name": "Sinop",
+  "lat": 41.77106,
+  "lon": 34.87095,
+  "admin1": "57",
+  "population": 220799
+ },
+ {
+  "geonameid": 300617,
+  "name": "Sivas",
+  "lat": 39.79165,
+  "lon": 37.00195,
+  "admin1": "58",
+  "population": 634924
+ },
+ {
+  "geonameid": 738926,
+  "name": "Tekirdağ",
+  "lat": 41.0,
+  "lon": 27.5,
+  "admin1": "59",
+  "population": 1142451
+ },
+ {
+  "geonameid": 738742,
+  "name": "Tokat",
+  "lat": 40.41667,
+  "lon": 36.58333,
+  "admin1": "60",
+  "population": 596454
+ },
+ {
+  "geonameid": 738647,
+  "name": "Trabzon",
+  "lat": 40.86946,
+  "lon": 39.81255,
+  "admin1": "61",
+  "population": 818023
+ },
+ {
+  "geonameid": 298845,
+  "name": "Tunceli",
+  "lat": 39.10711,
+  "lon": 39.54749,
+  "admin1": "62",
+  "population": 84366
+ },
+ {
+  "geonameid": 298298,
+  "name": "Uşak",
+  "lat": 38.5,
+  "lon": 29.41667,
+  "admin1": "64",
+  "population": 375454
+ },
+ {
+  "geonameid": 298113,
+  "name": "Van",
+  "lat": 38.40736,
+  "lon": 43.71779,
+  "admin1": "65",
+  "population": 1128749
+ },
+ {
+  "geonameid": 862469,
+  "name": "Yalova",
+  "lat": 40.58333,
+  "lon": 29.16667,
+  "admin1": "92",
+  "population": 296333
+ },
+ {
+  "geonameid": 296560,
+  "name": "Yozgat",
+  "lat": 39.58333,
+  "lon": 35.33333,
+  "admin1": "66",
+  "population": 418442
+ },
+ {
+  "geonameid": 737021,
+  "name": "Zonguldak",
+  "lat": 41.25,
+  "lon": 31.83333,
+  "admin1": "85",
+  "population": 588510
+ },
+ {
+  "geonameid": 749778,
+  "name": "Çanakkale",
+  "lat": 40.08333,
+  "lon": 26.83333,
+  "admin1": "17",
+  "population": 573976
+ },
+ {
+  "geonameid": 749747,
+  "name": "Çankırı",
+  "lat": 40.66667,
+  "lon": 33.41667,
+  "admin1": "82",
+  "population": 195766
+ },
+ {
+  "geonameid": 748877,
+  "name": "Çorum",
+  "lat": 40.5,
+  "lon": 34.75,
+  "admin1": "19",
+  "population": 524130
+ },
+ {
+  "geonameid": 745042,
+  "name": "İstanbul",
+  "lat": 41.03508,
+  "lon": 28.98331,
+  "admin1": "34",
+  "population": 15907951
+ },
+ {
+  "geonameid": 311044,
+  "name": "İzmir",
+  "lat": 38.46219,
+  "lon": 27.09229,
+  "admin1": "35",
+  "population": 4493242
+ },
+ {
+  "geonameid": 298332,
+  "name": "Şanlıurfa",
+  "lat": 37.21283,
+  "lon": 38.78174,
+  "admin1": "63",
+  "population": 2170110
+ },
+ {
+  "geonameid": 443189,
+  "name": "Şırnak",
+  "lat": 37.5,
+  "lon": 42.5,
+  "admin1": "80",
+  "population": 557605
+ }
+]
