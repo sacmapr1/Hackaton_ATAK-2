@@ -1,7 +1,12 @@
-"""index.html üretir: public/data/*.json verisini tools/index_template.html içine gömer.
+"""index.html üretir: tüm veriyi tools/index_template.html içine gömer.
 
-Kullanım:  python tools/04_build_index.py
-Sonuç:     index.html  (tarayıcıda doğrudan açılır, sunucu gerekmez)
+Girdi : public/data/*.json · tools/seasonal_monthly.json · tools/turkey_outline.json
+Cikti : index.html  (tarayıcıda doğrudan açılır, sunucu gerekmez)
+
+Hazırlık sırası:
+    python tools/05_map.py         # harita sınırı (bir kez)
+    python tools/06_seasonal.py    # aylık eğriler (bir kez, ham NASA verisi gerekir)
+    python tools/04_build_index.py
 """
 
 import json
@@ -9,23 +14,39 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data"
-TEMPLATE = ROOT / "tools" / "index_template.html"
+TOOLS = ROOT / "tools"
+TEMPLATE = TOOLS / "index_template.html"
+SEASONAL = TOOLS / "seasonal_monthly.json"
+MAP = TOOLS / "turkey_outline.json"
 OUT = ROOT / "index.html"
 MARKER = "__APP_DATA__"
 
 
-def load(name):
-    with open(DATA / name, encoding="utf-8") as f:
+def load(path):
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
 def main():
-    provinces = load("provinces.json")["provinces"]
-    validation = load("validation.json")
-    national = load("national.json")
+    provinces = load(DATA / "provinces.json")["provinces"]
+    validation = load(DATA / "validation.json")
+    national = load(DATA / "national.json")
+    seasonal = load(SEASONAL) if SEASONAL.exists() else {}
+    outline = load(MAP) if MAP.exists() else None
+
+    coords = {}
+    if outline:
+        pr = outline["proj"]
+        for p in provinces:
+            x = pr["pad"] + (p["lon"] - pr["lon_min"]) * pr["coslat"] * pr["scale"]
+            y = pr["pad"] + (pr["lat_max"] - p["lat"]) * pr["scale"]
+            coords[p["name"]] = [round(x, 1), round(y, 1)]
 
     slim = []
     for p in provinces:
+        s = seasonal.get(p["name"], {})
+        prof = p.get("profile") or []
+        flat = [int(round(v)) for m in prof for h in m for v in h]
         slim.append({
             "plate": p["plate"],
             "name": p["name"],
@@ -53,6 +74,9 @@ def main():
                 "fixed": [round(v, 1) for v in p["monthly"]["fixed"]],
                 "single_axis": [round(v, 1) for v in p["monthly"]["single_axis"]],
             },
+            "seasonal": s,
+            "profile": flat,
+            "xy": coords.get(p["name"]),
         })
 
     payload = {
@@ -64,6 +88,7 @@ def main():
             "poa_abs_mean_pct": validation["poa_abs_mean_pct"],
             "poa_abs_median_pct": validation["poa_abs_median_pct"],
             "poa_within_5pct": validation["poa_within_5pct"],
+            "rows": validation["rows"],
         },
         "national": {
             "hours": national["hours"],
@@ -72,6 +97,12 @@ def main():
             "ptf_try_mwh_mean": national["ptf_try_mwh_mean"],
             "source": national["source"],
             "caveat": national["caveat"],
+        },
+        "map": {
+            "w": outline["w"] if outline else 1000,
+            "h": outline["h"] if outline else 438,
+            "path": outline["path"] if outline else "",
+            "source": outline["source"] if outline else "",
         },
         "provinces": slim,
     }
@@ -82,7 +113,9 @@ def main():
         raise SystemExit("Şablon içinde %s işareti yok." % MARKER)
     html = template.replace(MARKER, blob)
     OUT.write_text(html, encoding="utf-8")
-    print("yazıldı: %s (%.1f KB, %d il)" % (OUT.name, OUT.stat().st_size / 1024, len(slim)))
+    print("yazıldı: %s (%.0f KB, %d il, mevsimlik veri: %s, harita: %s)"
+          % (OUT.name, OUT.stat().st_size / 1024, len(slim),
+             "var" if seasonal else "YOK", "var" if outline else "YOK"))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,29 @@
-# GES Açı Hesaplayıcı — React UI Dashboard
+# GES Açı Hesaplayıcı — Arayüz
+
+## Güncel sürüm (tek dosya, derleme gerekmez)
+
+Arayüz artık kökteki **`index.html`** dosyasıdır: tüm CSS, JS ve veri dosyanın içine gömülüdür. Tarayıcıda çift tıklayınca açılır; sunucu, npm veya internet gerekmez.
+
+**Derleme (veri değişince):**
+
+```bash
+python tools/05_map.py          # harita sınırı (bir kez; Natural Earth)
+python tools/06_seasonal.py     # aylık eğriler (ham NASA verisi gerekir)
+python tools/04_build_index.py  # index.html üret
+```
+
+`tools/index_template.html` arayüzün kaynağıdır; `index.html` ondan üretilir.
+Elle düzenlenecek dosya şablondur, üretilen `index.html` değil.
+
+**Ekranlar:** özet kartları · ulusal üretim profili · Türkiye haritası (81 il,
+riskli iller kırmızı halka) · il listesi + arama + risk filtresi · il detayı
+(5 montaj tipi, aylık POA, mevsimlik ayar takvimi, saatlik ışınım) · doğrulama
+(histogram + 81 satır sıralanabilir tablo) · para/CO₂ hesabı (geri ödeme yılı) ·
+senaryo kaydetme (localStorage) · CSV indirme · yazdırma.
+
+---
+
+## Eski React sürümü (kullanılmıyor)
 
 ## Proje Durumu
 

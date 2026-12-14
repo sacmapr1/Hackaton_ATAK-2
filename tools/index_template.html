@@ -6,114 +6,144 @@
 <title>Güneş Pusulası — GES Açı Hesaplayıcı</title>
 <style>
   :root{
-    --bg:#0b1220;
-    --panel:#121b2e;
-    --panel-2:#18233a;
-    --line:#243147;
-    --text:#e8eefc;
-    --muted:#93a4c4;
-    --sun:#fbbf24;
-    --sun-2:#f97316;
-    --ok:#34d399;
-    --warn:#fbbf24;
-    --bad:#f87171;
-    --sky:#38bdf8;
-    --violet:#a78bfa;
+    --bg:#0b1220; --panel:#121b2e; --panel-2:#18233a; --line:#243147;
+    --text:#e8eefc; --muted:#93a4c4;
+    --sun:#fbbf24; --sun-2:#f97316; --ok:#34d399; --bad:#f87171; --sky:#38bdf8; --violet:#a78bfa;
   }
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   html,body{margin:0;padding:0}
   body{
     background:radial-gradient(1200px 600px at 80% -10%, #1e2a44 0%, var(--bg) 55%) no-repeat, var(--bg);
-    color:var(--text);
-    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
-    font-size:15px;
-    line-height:1.5;
-    min-height:100vh;
+    color:var(--text); font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.5; min-height:100vh;
   }
   .wrap{max-width:1180px;margin:0 auto;padding:0 18px 60px}
-  header.hero{padding:34px 0 10px}
+  header.hero{padding:30px 0 6px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;color:var(--sun)}
   .brand svg{width:26px;height:26px}
   h1{margin:6px 0 4px;font-size:30px;line-height:1.2}
   .sub{margin:0;color:var(--muted);font-size:15px}
   .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .badge{
-    font-size:12.5px;color:var(--muted);border:1px solid var(--line);
-    background:var(--panel);border-radius:999px;padding:4px 11px;white-space:nowrap;
+  .badge{font-size:12.5px;color:var(--muted);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;white-space:nowrap}
+  nav{
+    position:sticky;top:0;z-index:20;margin:14px 0 0;padding:8px 0;
+    background:rgba(11,18,32,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
   }
-  section{margin-top:22px}
-  .card{
-    background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);
-  }
+  nav .wrap{padding-bottom:0}
+  nav .links{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  nav a{color:var(--muted);text-decoration:none;font-size:13.5px;padding:6px 10px;border-radius:8px;border:1px solid transparent}
+  nav a:hover{color:var(--text);border-color:var(--line);background:var(--panel)}
+  nav .spacer{flex:1}
+  section{margin-top:22px;scroll-margin-top:70px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   .card h2{margin:0 0 4px;font-size:17px}
-  .card .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .card h3{margin:0 0 6px;font-size:14px;color:var(--muted)}
+  .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
   .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media (max-width:820px){ .kpis{grid-template-columns:repeat(2,1fr)} }
   @media (max-width:520px){ .kpis{grid-template-columns:1fr} }
-  .kpi{
-    background:linear-gradient(160deg,var(--panel-2),var(--panel));
-    border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;
-  }
+  .kpi{background:linear-gradient(160deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px}
   .kpi .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
   .kpi .v{font-size:24px;font-weight:700;margin-top:4px}
   .kpi .s{color:var(--muted);font-size:12.5px}
-  .kpi.sun .v{color:var(--sun)}
-  .kpi.good .v{color:var(--ok)}
-  .kpi.bad .v{color:var(--bad)}
-  .kpi.sky .v{color:var(--sky)}
+  .kpi.sun .v{color:var(--sun)} .kpi.good .v{color:var(--ok)} .kpi.bad .v{color:var(--bad)} .kpi.sky .v{color:var(--sky)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  @media (max-width:820px){ .grid2{grid-template-columns:1fr} }
+  .grid2 > div{min-width:0}
+  @media (max-width:860px){ .grid2{grid-template-columns:1fr} }
   .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-  input[type="search"],input[type="number"]{
-    background:#0e1728;border:1px solid var(--line);color:var(--text);
-    border-radius:10px;padding:10px 12px;font-size:14px;outline:none;
+  input[type="search"],input[type="number"],input[type="text"]{
+    background:#0e1728;border:1px solid var(--line);color:var(--text);border-radius:10px;
+    padding:9px 12px;font-size:14px;outline:none;
   }
-  input[type="search"]{flex:1;min-width:220px}
-  input[type="search"]:focus,input[type="number"]:focus{border-color:var(--sun-2)}
-  .prov-grid{
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:14px;
-  }
-  .prov{
-    text-align:left;cursor:pointer;color:var(--text);
-    background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
-    padding:10px 12px;font:inherit;transition:transform .12s,border-color .12s,background .12s;
-  }
+  input[type="search"]{flex:1;min-width:200px}
+  input:focus{border-color:var(--sun-2)}
+  label.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer}
+  label.chk input{width:16px;height:16px;accent-color:var(--sun-2)}
+  button{font:inherit}
+  .btn{background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:13.5px}
+  .btn:hover{border-color:var(--sun-2);background:#1d2942}
+  .btn.primary{background:linear-gradient(120deg,var(--sun-2),var(--sun));border:none;color:#221703;font-weight:600}
+  .prov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-top:14px}
+  .prov{text-align:left;cursor:pointer;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;transition:transform .12s,border-color .12s,background .12s}
   .prov:hover{transform:translateY(-2px);border-color:var(--sun-2);background:#1d2942}
   .prov.active{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun) inset}
   .prov .n{font-weight:600;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .prov .d{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;margin-top:3px;gap:6px}
   .gain{color:var(--ok)}
-  .scroll{max-height:430px;overflow:auto;padding-right:4px}
+  .risk-dot{color:var(--bad);font-size:11.5px}
+  .scroll{max-height:470px;overflow:auto;padding-right:4px}
   .empty{color:var(--muted);font-size:14px;padding:14px 0}
-  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
   table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
   th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
   th:first-child,td:first-child{text-align:left}
   th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:var(--text)}
   tbody tr:hover{background:#162137}
-  td.pos{color:var(--ok)}
-  td.neg{color:var(--bad)}
-  .chart{margin-top:6px}
+  tr.bad td{background:rgba(248,113,113,.08)}
+  td.pos{color:var(--ok)} td.neg{color:var(--bad)} td.mut{color:var(--muted);font-size:12.5px}
   .chart svg{width:100%;height:auto;display:block}
   .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;color:var(--muted);font-size:12.5px}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
   .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+  #co2Facts{grid-template-columns:1fr 1fr}
   .fact{background:#0e1728;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
   .fact .k{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
   .fact .v{font-size:16px;font-weight:600}
-  .close{
-    float:right;background:transparent;border:1px solid var(--line);color:var(--muted);
-    border-radius:9px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;
-  }
-  .close:hover{color:var(--text);border-color:var(--sun-2)}
+  .close{float:right}
   .note{color:var(--muted);font-size:12.5px;margin:12px 0 0}
-  footer{margin-top:26px;color:var(--muted);font-size:12.5px}
-  footer a{color:var(--sky)}
-  .err{background:#3b1116;border:1px solid #7f1d1d;color:#fecaca;padding:16px;border-radius:12px}
-  .tag{font-size:11.5px;color:var(--sun);border:1px solid #4a3a12;background:#241d09;border-radius:6px;padding:1px 7px;margin-left:6px}
+  .err{font-size:11.5px;color:var(--muted)}
+  .trmap{width:100%;height:auto;display:block}
+  .bub{cursor:pointer}
+  .bub circle{stroke:#0b1220;stroke-width:1.3}
+  .bub:hover circle{stroke:#fff;stroke-width:2.2}
+  .bub.risk circle{stroke:#f87171;stroke-dasharray:3 2;stroke-width:1.6}
+  .bub.dim{opacity:.25}
+  .bub.sel circle{stroke:#fff;stroke-width:2.6}
+  .maplegend{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin-top:10px;flex-wrap:wrap}
+  .ramp{width:180px;height:10px;border-radius:6px;background:linear-gradient(90deg,#2563eb,#38bdf8,#a3e635,#fbbf24)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .chip{background:var(--panel-2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+  .chip:hover{color:var(--text);border-color:var(--sun-2)}
+  .chip.on{background:var(--sun);border-color:var(--sun);color:#221703;font-weight:600}
+  .months{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  @media (max-width:720px){ .months{grid-template-columns:repeat(3,1fr)} }
+  .mcard{background:#0e1728;border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center}
+  .mcard .m{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+  .mcard .t{font-size:18px;font-weight:700;color:var(--sun)}
+  .mcard .g{font-size:11.5px;color:var(--ok)}
+  .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
   label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
-  label.f input{width:120px}
+  label.f input{width:100%}
+  details.src{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  details.src summary{cursor:pointer;color:var(--sky);font-size:13px;outline:none}
+  details.src div{color:var(--muted);font-size:12.5px;margin-top:8px}
+  details.src code{color:#cbd5e1;background:#0e1728;border-radius:4px;padding:1px 5px}
+  .scen{display:grid;gap:8px;margin-top:12px}
+  .scen-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#0e1728;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px}
+  .scen-row .nm{font-weight:600}
+  .scen-row .meta{color:var(--muted);font-size:12.5px}
+  .scen-row .acts{display:flex;gap:8px}
+  .scen-row button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12.5px}
+  .scen-row button:hover{color:var(--text);border-color:var(--sun-2)}
+  footer{margin-top:26px;color:var(--muted);font-size:12.5px}
+  footer code{color:#cbd5e1}
+  @media (max-width:640px){
+    nav a{padding:4px 7px;font-size:12.5px}
+    nav .btn{padding:6px 10px;font-size:12.5px}
+    h1{font-size:24px}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    nav,.noprint,.close{display:none!important}
+    .card{box-shadow:none;border-color:#ccc;break-inside:avoid}
+    .kpi,.fact,.mcard,.prov{background:#fff;border-color:#ccc}
+    .kpi .k,.hint,.note,footer,.prov .d{color:#444}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .scroll{max-height:none}
+  }
 </style>
 </head>
 <body>
@@ -132,41 +162,69 @@
       <span class="badge">Veri tarihi: 2026-12-14</span>
     </div>
   </header>
+</div>
 
-  <section class="kpis" id="kpis"></section>
+<nav class="noprint">
+  <div class="wrap">
+    <div class="links">
+      <a href="#ozet">Özet</a>
+      <a href="#profil">Üretim profili</a>
+      <a href="#harita">Harita</a>
+      <a href="#iller">İller</a>
+      <a href="#dogrulama">Doğrulama</a>
+      <a href="#hesap">Para ve CO₂</a>
+      <a href="#senaryolar">Senaryolar</a>
+      <span class="spacer"></span>
+      <button class="btn" id="btnCsv">CSV indir</button>
+      <button class="btn" id="btnPrint">Yazdır / PDF</button>
+    </div>
+  </div>
+</nav>
 
-  <section class="card">
+<div class="wrap">
+  <section id="ozet" class="kpis"></section>
+
+  <section class="card" id="profil">
     <h2>Ulusal üretim profili</h2>
     <p class="hint">Gerçek saatlik güneş üretimi (2018–2023 ortalaması, veri seti alt kümesi) ve aylık ortalama MWh.</p>
     <div class="grid2">
-      <div>
-        <div class="chart" id="chartNationalHour"></div>
-      </div>
-      <div>
-        <div class="chart" id="chartNationalMonth"></div>
-      </div>
+      <div class="chart" id="chartNationalHour"></div>
+      <div class="chart" id="chartNationalMonth"></div>
     </div>
     <p class="note" id="nationalCaveat"></p>
+    <details class="src"><summary>Bu sayılar nereden geliyor?</summary><div id="srcNational"></div></details>
   </section>
 
-  <section class="card">
+  <section class="card" id="harita">
+    <h2>Türkiye haritası</h2>
+    <p class="hint">Renk: yıllık POA (kWh/m², sabit optimum eğim). Kırmızı kesik halka: PVGIS ile farkı büyük il (ufuk/arazi gölgesi olabilir). Bir ile tıkla.</p>
+    <div id="mapBox"></div>
+    <div class="maplegend">
+      <span>düşük</span><span class="ramp"></span><span>yüksek</span>
+      <span id="mapScale" style="margin-left:auto"></span>
+    </div>
+    <details class="src"><summary>Harita nereden geliyor?</summary><div id="srcMap"></div></details>
+  </section>
+
+  <section class="card" id="iller">
     <h2>İl seç</h2>
-    <p class="hint">Bir ile tıkla: optimum eğim, PVGIS karşılaştırması ve 4 montaj tipinin kazancı.</p>
+    <p class="hint">Bir ile tıkla: optimum eğim, PVGIS karşılaştırması, 4 montaj tipinin kazancı ve aylık takvim.</p>
     <div class="row">
       <input id="search" type="search" placeholder="İl ara… (örn. Konya, Rize)" autocomplete="off" />
+      <label class="chk"><input type="checkbox" id="riskOnly" /> Sadece riskli iller</label>
       <span class="badge" id="countBadge"></span>
     </div>
     <div class="prov-grid scroll" id="provGrid"></div>
   </section>
 
-  <section class="card" id="detailCard" hidden>
-    <button class="close" id="closeDetail">Kapat ✕</button>
+  <section class="card" id="detay" hidden>
+    <button class="btn close" id="closeDetail">Kapat ✕</button>
     <h2 id="detailTitle"></h2>
     <p class="hint" id="detailSub"></p>
     <div class="facts" id="detailFacts"></div>
     <div class="grid2">
       <div>
-        <h3 style="margin:0 0 6px;font-size:14px;color:var(--muted)">Montaj tipi karşılaştırması</h3>
+        <h3>Montaj tipi karşılaştırması</h3>
         <div class="table-wrap">
           <table id="detailTable">
             <thead><tr><th>Montaj</th><th>Eğim</th><th>POA kWh/m²</th><th>kWh/kWp</th><th>Kazanç</th></tr></thead>
@@ -175,55 +233,133 @@
         </div>
       </div>
       <div>
-        <h3 style="margin:0 0 6px;font-size:14px;color:var(--muted)">Aylık POA (kWh/m²)</h3>
+        <h3>Aylık POA (kWh/m²)</h3>
         <div class="chart" id="chartProvince"></div>
       </div>
     </div>
-    <p class="note" id="detailNote"></p>
+    <div style="margin-top:18px">
+      <h3>Mevsimlik ayar takvimi <span class="err" id="calNote"></span></h3>
+      <div class="months" id="calendar"></div>
+      <p class="note" id="calendarNote"></p>
+    </div>
+    <div style="margin-top:18px">
+      <h3>Saatlik ortalama ışınım (NASA POWER, 2023)</h3>
+      <div class="chips" id="monthChips"></div>
+      <div class="chart" id="chartHourly"></div>
+    </div>
+    <details class="src"><summary>Bu sayılar nereden geliyor?</summary><div id="srcDetail"></div></details>
   </section>
 
-  <section class="card" id="calcCard">
-    <h2>Para hesabı</h2>
-    <p class="hint">Seçili ilin yıllık üretimini sistem gücüne ve elektrik fiyatına çevir.</p>
-    <div class="row" style="margin-bottom:14px">
+  <section class="card" id="dogrulama">
+    <h2>Doğrulama: modelimiz PVGIS'e karşı</h2>
+    <p class="hint">Kendi modelimiz ile kullanmadığımız uydu verisi (PVGIS-SARAH2) 81 ilde karşılaştırıldı. Sapma büyükse sebep yazılır.</p>
+    <div class="grid2" style="margin-bottom:14px">
+      <div class="chart" id="chartHist"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ölçüt</th><th>Sonuç</th></tr></thead>
+          <tbody id="valSummary"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="table-wrap scroll" style="max-height:460px">
+      <table id="valTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="valNote"></p>
+    <details class="src"><summary>Doğrulama nasıl yapıldı?</summary><div id="srcValidation"></div></details>
+  </section>
+
+  <section class="card" id="hesap">
+    <h2>Para ve CO₂ hesabı</h2>
+    <p class="hint">Seçili ilin yıllık üretimi, elektrik fiyatı ve motor maliyeti. Tüm varsayımlar değiştirilebilir.</p>
+    <div class="inputs">
       <label class="f">Sistem gücü (kWp)<input id="inKwp" type="number" min="0.1" step="0.5" value="10" /></label>
       <label class="f">Elektrik fiyatı (TL/kWh)<input id="inPrice" type="number" min="0" step="0.1" value="2.9" /></label>
       <label class="f">Performans oranı (PR)<input id="inPr" type="number" min="0.3" max="1" step="0.01" value="0.8" /></label>
+      <label class="f">Motor ek maliyeti (TL/kWp)<input id="inMotor" type="number" min="0" step="100" value="2000" /></label>
+      <label class="f">Şebeke emisyonu (kgCO₂e/kWh)<input id="inCo2" type="number" min="0" step="0.01" value="0.44" /></label>
     </div>
-    <div id="calcOut"></div>
-    <p class="note">Motorlu takip bir <b>para kararıdır</b>: kazanç kWh olarak gerçek, ama panel + motor maliyeti ~1,5–2× ve bakım gerekir. PR, fiyat ve güç varsayımdır — değiştirilebilir.</p>
+    <div class="grid2">
+      <div>
+        <h3>Yıllık üretim ve gelir</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Montaj</th><th>kWh/yıl</th><th>TL/yıl</th><th>Sabite göre ek TL</th><th>Geri ödeme</th></tr></thead>
+            <tbody id="calcTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 id="co2Head">Karbon ve özet</h3>
+        <div class="facts" id="co2Facts"></div>
+        <p class="note" id="calcNote"></p>
+      </div>
+    </div>
+    <details class="src"><summary>Varsayımlar ve formüller</summary><div id="srcCalc"></div></details>
+  </section>
+
+  <section class="card" id="senaryolar">
+    <h2>Senaryolar</h2>
+    <p class="hint">Ayarları tarayıcıya kaydet. Sunumda hazır senaryo aç. (Veri bu bilgisayarda kalır.)</p>
+    <div class="row">
+      <input id="scenName" type="text" placeholder="Senaryo adı (örn. Konya 50 kWp tek eksen)" style="flex:1;min-width:220px" />
+      <button class="btn primary" id="btnSaveScen">Senaryoyu kaydet</button>
+    </div>
+    <div class="scen" id="scenList"></div>
   </section>
 
   <footer>
-    <p><b>Kaynaklar:</b> NASA POWER (saatlik GHI/DNI/DHI, kamuya açık) · PVGIS-SARAH2 (JRC) · GeoNames (CC BY 4.0) · Kaggle “Hourly energy data, Türkiye 2018–2023” (CC BY-SA 4.0). Ayrıntı: <code>DATA_SOURCES.md</code>.</p>
-    <p><b>Bilinen sınırlar:</b> Arazi/ufuk gölgelenmesi modelde yok (PVGIS'te var) — bu yüzden dağlık ve Karadeniz illerinde sapma büyür. NASA POWER ~0,5° çözünürlüklü uydu ürünü; çatı/baca gölgesi yok.</p>
+    <p><b>Kaynaklar:</b> NASA POWER (saatlik GHI/DNI/DHI, kamuya açık) · PVGIS-SARAH2 (JRC) · GeoNames (CC BY 4.0) · Kaggle “Hourly energy data, Türkiye 2018–2023” (CC BY-SA 4.0) · Natural Earth 1:50m (kamu malı, harita sınırı). Ayrıntı: <code>DATA_SOURCES.md</code>.</p>
+    <p><b>Bilinen sınırlar:</b> Arazi/ufuk gölgelenmesi modelde yok (PVGIS'te var) — bu yüzden dağlık ve Karadeniz illerinde sapma büyür. NASA POWER ~0,5° çözünürlüklü uydu ürünü; çatı/baca gölgesi yok. Tüm kWh değerleri model çıktısıdır, sahada ölçüm yapılmadı.</p>
   </footer>
 </div>
 
 <script>
-/* Veri: public/data/*.json (tools/04_build_index.py ile gömüldü) */
 const DATA = __APP_DATA__;
 
 (function () {
   "use strict";
   const MONTHS = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
-  const C = { sun:"#fbbf24", orange:"#f97316", sky:"#38bdf8", ok:"#34d399", violet:"#a78bfa", grid:"#243147", muted:"#93a4c4" };
+  const MONTHS_LONG = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const C = { sun:"#fbbf24", orange:"#f97316", sky:"#38bdf8", ok:"#34d399", violet:"#a78bfa", grid:"#243147", muted:"#93a4c4", bad:"#f87171" };
 
   const nf = new Intl.NumberFormat("tr-TR");
   const nf1 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const num = function (v, d) { return d === 2 ? nf2.format(v) : nf1.format(v); };
   const pct = function (v) { return (v > 0 ? "+" : "") + nf1.format(v) + "%"; };
+  const el = function (id) { return document.getElementById(id); };
+  const avg = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
 
   const provs = DATA.provinces.slice().sort(function (a, b) { return a.plate - b.plate; });
   const byName = {};
+  const valByName = {};
   provs.forEach(function (p) { byName[p.name] = p; });
+  (DATA.validation.rows || []).forEach(function (r) { valByName[r.name] = r; });
 
-  const state = { q: "", selected: "Ankara", kwp: 10, price: 2.9, pr: 0.8 };
+  const ERR = DATA.validation.poa_abs_mean_pct || 0;   // modelin ortalama POA hatası (%)
+
+  const state = {
+    q: "", risk: false, selected: "Ankara", month: 6,
+    kwp: 10, price: 2.9, pr: 0.8, motor: 2000, co2: 0.44,
+    showErr: true, vSort: { key: "abs", dir: -1 }
+  };
   if (!byName[state.selected]) state.selected = provs[0].name;
 
-  /* ---------- yardımcılar ---------- */
-  function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+  /* ---------------------------------------------------------- yardımcılar */
+  function isRisk(p) {
+    const v = valByName[p.name];
+    if (!v) return false;
+    return Math.abs(v.tilt_diff) >= 5 || Math.abs(v.poa_diff_pct) >= 10;
+  }
+  function gain(p, key) {
+    const base = p.systems.fixed.poa;
+    const v = p.systems[key] ? p.systems[key].poa : null;
+    return v === null ? null : ((v - base) / base) * 100;
+  }
   function niceCeil(v) {
     if (!isFinite(v) || v <= 0) return 1;
     const p = Math.pow(10, Math.floor(Math.log10(v)));
@@ -231,14 +367,9 @@ const DATA = __APP_DATA__;
     const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
     return m * p;
   }
-  function gain(p, key) {
-    const base = p.systems.fixed.poa;
-    const v = p.systems[key] ? p.systems[key].poa : null;
-    return v === null ? null : ((v - base) / base) * 100;
-  }
+  function spy(v) { return v + (state.showErr ? ' <span class="err">±%' + nf1.format(ERR) + "</span>" : ""); }
 
   function chartSVG(o) {
-    o = o || {};
     const W = 720, H = o.height || 250;
     const padL = 52, padR = 12, padT = 16, padB = 30;
     const labels = o.labels, series = o.series, unit = o.unit || "";
@@ -248,114 +379,152 @@ const DATA = __APP_DATA__;
     const iw = W - padL - padR, ih = H - padT - padB;
     const step = iw / labels.length;
     const n = series.length;
-    const bw = Math.max(3, Math.min(30, (step - 12) / n));
+    const bw = Math.max(3, Math.min(28, (step - 12) / n));
     const group = bw * n + (n - 1) * 3;
     let g = "";
-
     for (let i = 0; i <= 4; i++) {
       const y = padT + ih - (ih * i / 4);
-      const val = top * i / 4;
-      g += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '" stroke="' + C.grid + '" stroke-width="1"/>';
-      g += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10.5" fill="' + C.muted + '">' + nf.format(Math.round(val)) + "</text>";
+      g += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '" stroke="' + C.grid + '"/>';
+      g += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10.5" fill="' + C.muted + '">' + nf.format(Math.round(top * i / 4)) + "</text>";
     }
-
     labels.forEach(function (lab, i) {
       const cx = padL + step * i + step / 2;
       series.forEach(function (s, j) {
         const v = s.values[i] || 0;
         const h = Math.max(0, (v / top) * ih);
         const x = cx - group / 2 + j * (bw + 3);
-        const y = padT + ih - h;
-        g += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) +
-             '" rx="2" fill="' + s.color + '"><title>' + lab + " · " + s.name + ": " + nf1.format(v) + " " + unit + "</title></rect>";
+        g += '<rect x="' + x.toFixed(1) + '" y="' + (padT + ih - h).toFixed(1) + '" width="' + bw.toFixed(1) +
+             '" height="' + h.toFixed(1) + '" rx="2" fill="' + s.color + '"><title>' + lab + " · " + s.name + ": " +
+             nf1.format(v) + " " + unit + "</title></rect>";
       });
       g += '<text x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10.5" fill="' + C.muted + '">' + lab + "</text>";
     });
-
     let legend = '<div class="legend">';
-    series.forEach(function (s) {
-      legend += '<span><i style="background:' + s.color + '"></i>' + s.name + "</span>";
-    });
+    series.forEach(function (s) { legend += '<span><i style="background:' + s.color + '"></i>' + s.name + "</span>"; });
     legend += "</div>";
-
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (o.label || "grafik") + '">' + g + "</svg>" + legend;
   }
 
-  /* ---------- KPI kartları ---------- */
+  /* ------------------------------------------------------------- KPI kartı */
   function renderKpis() {
     const v = DATA.validation;
-    const avgTilt = mean(provs.map(function (p) { return p.tilt_opt; }));
-    const g1 = mean(provs.map(function (p) { return gain(p, "single_axis"); }));
-    const g2 = mean(provs.map(function (p) { return gain(p, "dual_axis"); }));
-    const gs = mean(provs.map(function (p) { return gain(p, "seasonal"); }));
-    const yields = provs.map(function (p) { return p.systems.fixed.poa * 0.8; });
+    const avgTilt = avg(provs.map(function (p) { return p.tilt_opt; }));
+    const g1 = avg(provs.map(function (p) { return gain(p, "single_axis"); }));
+    const g2 = avg(provs.map(function (p) { return gain(p, "dual_axis"); }));
+    const gs = avg(provs.map(function (p) { return gain(p, "seasonal"); }));
+    const yields = provs.map(function (p) { return p.systems.fixed.poa * state.pr; });
     const lo = provs[yields.indexOf(Math.min.apply(null, yields))];
     const hi = provs[yields.indexOf(Math.max.apply(null, yields))];
+    const riskN = provs.filter(isRisk).length;
 
     const items = [
       { k: "Ülke optimum eğimi", v: num(avgTilt) + "°", s: "81 il ortalaması", cls: "sun" },
-      { k: "Modele karşı PVGIS", v: num(v.tilt_abs_mean, 2) + "°", s: "ortalama eğim sapması · ±2° içinde " + v.tilt_exact_within_2deg + "/" + v.n, cls: "good" },
-      { k: "Yıllık POA hatası", v: "%" + num(v.poa_abs_mean_pct), s: "medyan %" + num(v.poa_abs_median_pct) + " · ±%5 içinde " + v.poa_within_5pct + "/" + v.n, cls: "good" },
+      { k: "Modele karşı PVGIS", v: num(v.tilt_abs_mean, 2) + "°", s: "eğim sapması · ±2° içinde " + v.tilt_exact_within_2deg + "/" + v.n, cls: "good" },
+      { k: "Yıllık POA hatası", v: "±%" + num(v.poa_abs_mean_pct), s: "medyan %" + num(v.poa_abs_median_pct) + " · ±%5 içinde " + v.poa_within_5pct + "/" + v.n, cls: "good" },
       { k: "Tek eksen kazancı", v: pct(g1), s: "mevsimlik " + pct(gs) + " · çift eksen " + pct(g2), cls: "sky" },
-      { k: "En iyi / en kötü", v: num(hi.systems.fixed.poa * 0.8) + " · " + num(lo.systems.fixed.poa * 0.8), s: hi.name + " vs " + lo.name + " (kWh/kWp/yıl)", cls: "" },
-      { k: "Ortalama PTF", v: nf.format(DATA.national.ptf_try_mwh_mean), s: "TL/MWh (2018–2023 ort.)", cls: "sun" }
+      { k: "En iyi / en kötü", v: nf.format(Math.round(hi.systems.fixed.poa * 0.8)) + " · " + nf.format(Math.round(lo.systems.fixed.poa * 0.8)), s: hi.name + " vs " + lo.name + " (kWh/kWp/yıl, PR 0,80)", cls: "" },
+      { k: "Riskli il", v: riskN + " / 81", s: "PVGIS farkı ≥5° veya ≥%10 · ortalama PTF " + nf.format(DATA.national.ptf_try_mwh_mean) + " TL/MWh", cls: "bad" }
     ];
-
-    document.getElementById("kpis").innerHTML = items.map(function (i) {
-      return '<div class="kpi ' + i.cls + '"><div class="k">' + i.k + '</div><div class="v">' + i.v +
-             '</div><div class="s">' + i.s + "</div></div>";
+    el("ozet").innerHTML = items.map(function (i) {
+      return '<div class="kpi ' + i.cls + '"><div class="k">' + i.k + '</div><div class="v">' + i.v + '</div><div class="s">' + i.s + "</div></div>";
     }).join("");
   }
 
-  /* ---------- ulusal grafikler ---------- */
+  /* -------------------------------------------------------- ulusal grafik */
   function renderNational() {
     const nat = DATA.national;
-    const hours = nat.hours.map(function (h, i) { return { lab: (i % 3 === 0 ? String(i).padStart(2, "0") : ""), v: h }; });
-    document.getElementById("chartNationalHour").innerHTML = chartSVG({
+    el("chartNationalHour").innerHTML = chartSVG({
       height: 250,
-      labels: hours.map(function (h) { return h.lab; }),
-      series: [{ name: "Üretim (MWh, saatlik ortalama)", color: C.sun, values: hours.map(function (h) { return h.v; }) }],
-      unit: "MWh",
-      label: "Saatlik üretim profili"
+      labels: nat.hours.map(function (h, i) { return i % 3 === 0 ? String(i).padStart(2, "0") : ""; }),
+      series: [{ name: "Üretim (MWh, saatlik ortalama)", color: C.sun, values: nat.hours }],
+      unit: "MWh", label: "Saatlik üretim profili"
     });
-    document.getElementById("chartNationalMonth").innerHTML = chartSVG({
-      height: 250,
-      labels: MONTHS,
+    el("chartNationalMonth").innerHTML = chartSVG({
+      height: 250, labels: MONTHS,
       series: [{ name: "Aylık ortalama (MWh)", color: C.orange, values: nat.monthly_mwh }],
-      unit: "MWh",
-      label: "Aylık üretim"
+      unit: "MWh", label: "Aylık üretim"
     });
-    document.getElementById("nationalCaveat").innerHTML =
-      "Uyarı: " + nat.caveat + " <br>Kaynak: " + nat.source + ".";
+    el("nationalCaveat").innerHTML = "Uyarı: " + nat.caveat;
+    el("srcNational").innerHTML =
+      "<p><b>Kaynak:</b> " + nat.source + ". Fiyat kolonu (TL/MWh) EPİAŞ/EXIST piyasa takas fiyatı.</p>" +
+      "<p><b>Sınır:</b> 2022'de bu kolon 2,8 TWh gösteriyor; resmî güneş üretimi ~15 TWh. Yani veri Türkiye'nin tamamı değil. Bu yüzden yalnızca eğrinin şekli ve yıllar arası trend kullanılır.</p>" +
+      "<p><b>Formül:</b> saatlik ortalama = Σ(üretim) / saat sayısı, 2018–2023 tüm yıllar üzerinden.</p>";
   }
 
-  /* ---------- il listesi ---------- */
-  function renderGrid() {
+  /* --------------------------------------------------------------- harita */
+  function yieldColor(v, lo, hi) {
+    const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo || 1)));
+    // mavi -> camgöbeği -> yeşil -> amber
+    const stops = [[37,99,235],[56,189,248],[163,230,53],[251,191,36]];
+    const x = t * (stops.length - 1);
+    const i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+    const c0 = stops[i], c1 = stops[i + 1];
+    const rgb = c0.map(function (c, k) { return Math.round(c + (c1[k] - c) * f); });
+    return "rgb(" + rgb.join(",") + ")";
+  }
+  function renderMap() {
+    const M = DATA.map;
+    const vals = provs.map(function (p) { return p.systems.fixed.poa; });
+    const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    el("mapScale").textContent = nf.format(Math.round(lo)) + " – " + nf.format(Math.round(hi)) + " kWh/m²";
+    let svg = '<svg class="trmap" viewBox="0 0 ' + M.w + " " + M.h + '" role="img" aria-label="Türkiye haritası, illere göre yıllık güneş ışınımı">';
+    svg += '<path d="' + M.path + '" fill="#17233b" stroke="#2c3d5c" stroke-width="2" stroke-linejoin="round"/>';
+    provs.forEach(function (p) {
+      const g = p.xy || [0, 0];
+      const cls = "bub" + (isRisk(p) ? " risk" : "") + (p.name === state.selected ? " sel" : "") +
+                  (state.risk && !isRisk(p) ? " dim" : "");
+      svg += '<g class="' + cls + '" data-name="' + p.name + '">' +
+             '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="9" fill="' + yieldColor(p.systems.fixed.poa, lo, hi) + '"></circle>' +
+             "<title>" + p.name + ": " + nf.format(Math.round(p.systems.fixed.poa)) + " kWh/m² · eğim " + p.tilt_opt +
+             "° · tek eksen " + pct(gain(p, "single_axis")) + "</title></g>";
+    });
+    svg += "</svg>";
+    el("mapBox").innerHTML = svg;
+    el("srcMap").innerHTML =
+      "<p><b>Sınır:</b> Natural Earth 1:50m ülke sınırı (kamu malı), basit eşdikdörtgen izdüşüm ile SVG yoluna çevrildi — <code>tools/05_map.py</code>.</p>" +
+      "<p><b>Noktalar:</b> il merkezi koordinatı (GeoNames, CC BY 4.0). Renk ve sayı modelin sabit sistem POA sonucudur.</p>" +
+      "<p><b>Kırmızı halka:</b> |PVGIS eğim farkı| ≥ 5° veya |POA farkı| ≥ %10 olan iller. Sebep çoğunlukla PVGIS'in arazi ufuk gölgelenmesi.</p>";
+  }
+
+  /* ----------------------------------------------------------- il listesi */
+  function visibleProvinces() {
     const q = state.q.toLocaleLowerCase("tr");
-    const list = provs.filter(function (p) { return p.name.toLocaleLowerCase("tr").indexOf(q) !== -1; });
-    document.getElementById("countBadge").textContent = list.length + " / " + provs.length + " il";
-    const el = document.getElementById("provGrid");
-    if (!list.length) { el.innerHTML = '<p class="empty">Eşleşen il yok.</p>'; return; }
-    el.innerHTML = list.map(function (p) {
-      const g = gain(p, "single_axis");
+    return provs.filter(function (p) {
+      if (state.risk && !isRisk(p)) return false;
+      return p.name.toLocaleLowerCase("tr").indexOf(q) !== -1;
+    });
+  }
+  function renderGrid() {
+    const list = visibleProvinces();
+    el("countBadge").textContent = list.length + " / " + provs.length + " il";
+    const box = el("provGrid");
+    if (!list.length) { box.innerHTML = '<p class="empty">Eşleşen il yok.</p>'; return; }
+    box.innerHTML = list.map(function (p) {
       return '<button class="prov' + (p.name === state.selected ? " active" : "") + '" data-name="' + p.name + '">' +
-             '<span class="n">' + String(p.plate).padStart(2, "0") + " · " + p.name + "</span>" +
-             '<span class="d"><span>Eğim ' + p.tilt_opt + "°</span><span class=\"gain\">" + pct(g) + "</span></span>" +
-             '<span class="d"><span>' + nf.format(Math.round(p.systems.fixed.poa)) + " kWh/m²</span></span>" +
-             "</button>";
+             '<span class="n">' + String(p.plate).padStart(2, "0") + " · " + p.name +
+             (isRisk(p) ? ' <span class="risk-dot" title="PVGIS ile farkı büyük">▲</span>' : "") + "</span>" +
+             '<span class="d"><span>Eğim ' + p.tilt_opt + "°</span><span class=\"gain\">" + pct(gain(p, "single_axis")) + "</span></span>" +
+             '<span class="d"><span>' + nf.format(Math.round(p.systems.fixed.poa)) + " kWh/m²</span></span></button>";
     }).join("");
+    highlightMap();
+  }
+  function highlightMap() {
+    var nodes = el("mapBox").querySelectorAll(".bub");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      n.classList.toggle("sel", n.getAttribute("data-name") === state.selected);
+      n.classList.toggle("dim", state.risk && !isRisk(byName[n.getAttribute("data-name")]));
+    }
   }
 
-  /* ---------- il detayı ---------- */
+  /* ---------------------------------------------------------- il detayı */
   function renderDetail() {
     const p = byName[state.selected];
-    const card = document.getElementById("detailCard");
-    card.hidden = false;
-
-    document.getElementById("detailTitle").innerHTML = p.name;
-    document.getElementById("detailSub").textContent =
-      "Plaka " + p.plate + " · " + num(p.lat, 2) + "° K, " + num(p.lon, 2) + "° D · yıllık GHI " +
-      nf.format(Math.round(p.ghi_y)) + " kWh/m² · DNI " + nf.format(Math.round(p.dni_y)) +
+    const v = valByName[p.name];
+    el("detay").hidden = false;
+    el("detailTitle").textContent = p.name;
+    el("detailSub").textContent = "Plaka " + p.plate + " · " + num(p.lat, 2) + "° K, " + num(p.lon, 2) +
+      "° D · yıllık GHI " + nf.format(Math.round(p.ghi_y)) + " kWh/m² · DNI " + nf.format(Math.round(p.dni_y)) +
       " kWh/m² · ortalama sıcaklık " + num(p.t2m_mean) + " °C";
 
     const pvDiff = p.pvgis_tilt - p.tilt_opt;
@@ -366,7 +535,7 @@ const DATA = __APP_DATA__;
       { k: "Eğim farkı", v: (pvDiff > 0 ? "+" : "") + pvDiff + "°" },
       { k: "PVGIS yıllık verim", v: nf.format(Math.round(p.pvgis_ey_kwh_kwp)) + " kWh/kWp" }
     ];
-    document.getElementById("detailFacts").innerHTML = facts.map(function (f) {
+    el("detailFacts").innerHTML = facts.map(function (f) {
       return '<div class="fact"><div class="k">' + f.k + '</div><div class="v">' + f.v + "</div></div>";
     }).join("");
 
@@ -380,33 +549,181 @@ const DATA = __APP_DATA__;
     ];
     document.querySelector("#detailTable tbody").innerHTML = rows.map(function (r) {
       return "<tr><td>" + r.n + "</td><td>" + r.tilt + "</td><td>" + nf.format(Math.round(r.poa)) +
-             "</td><td>" + nf.format(Math.round(r.poa * 0.8)) + '</td><td class="' + (r.g > 0 ? "pos" : "") + '">' +
-             (r.g === 0 ? "—" : pct(r.g)) + "</td></tr>";
+             "</td><td>" + spy(nf.format(Math.round(r.poa * state.pr))) + '</td><td class="' + (r.g > 0 ? "pos" : "") +
+             '">' + (r.g === 0 ? "—" : pct(r.g)) + "</td></tr>";
     }).join("");
 
-    document.getElementById("chartProvince").innerHTML = chartSVG({
-      height: 240,
-      labels: MONTHS,
-      series: [
-        { name: "Sabit", color: C.sky, values: p.monthly.fixed },
-        { name: "Tek eksen", color: C.sun, values: p.monthly.single_axis }
-      ],
-      unit: "kWh/m²",
-      label: p.name + " aylık POA"
-    });
+    const s = p.seasonal || {};
+    const series = [{ name: "Sabit", color: C.sky, values: p.monthly.fixed }];
+    if (s.seasonal) series.push({ name: "Mevsimlik", color: C.ok, values: s.seasonal });
+    series.push({ name: "Tek eksen", color: C.sun, values: p.monthly.single_axis });
+    el("chartProvince").innerHTML = chartSVG({ height: 240, labels: MONTHS, series: series, unit: "kWh/m²", label: p.name + " aylık POA" });
 
-    document.getElementById("detailNote").textContent =
-      "PVGIS farkı " + (pvDiff === 0 ? "yok" : pvDiff + "°") + " · kWh/kWp değerleri PR = 0,80 ile: POA × 0,80." +
-      (Math.abs(pvDiff) >= 5 ? " Bu ilde fark büyük: PVGIS ufuk gölgelenmesi kullanıyor, model kullanmıyor." : "");
+    renderCalendar(p);
+    renderHourly(p);
 
-    renderCalc();
+    el("srcDetail").innerHTML =
+      "<p><b>Model:</b> NOAA güneş konumu + Hay-Davies anizotropik gökyüzü modeli, saatlik NASA POWER 2023 verisi. Eğim 0–90° taranarak en yüksek yıllık POA seçildi. Kod: <code>tools/solar.py</code>.</p>" +
+      "<p><b>Formül:</b> <code>kWh/kWp = POA (kWh/m²) × PR</code>. PR tüm kartlarda <code>0,80</code> (kablo + inverter + sıcaklık + tozlanma).</p>" +
+      "<p><b>Hata payı:</b> modelin PVGIS'e karşı ortalama POA hatası <code>±%" + nf1.format(ERR) + "</code>. Bu yüzden kWh değerleri ±% " + nf1.format(ERR) + " belirsizlikle okunmalı.</p>" +
+      "<p><b>PVGIS:</b> PVGIS-SARAH2 uydu verisi, 2005–2020, arazi ufuk gölgelenmesi dahil.</p>" +
+      (v ? "<p><b>Bu ilin farkı:</b> eğim " + (v.tilt_diff > 0 ? "+" : "") + v.tilt_diff + "° · POA " + pct(v.poa_diff_pct) +
+           (Math.abs(v.tilt_diff) >= 5 || Math.abs(v.poa_diff_pct) >= 10
+             ? " — fark büyük. Muhtemel sebep arazi/ufuk gölgesi (Karadeniz ve dağlık iller). Sahada doğrulayın."
+             : " — model ile uydu verisi yakın.") + "</p>" : "");
   }
 
-  /* ---------- para hesabı ---------- */
+  function renderCalendar(p) {
+    const s = p.seasonal || {};
+    const box = el("calendar");
+    if (!s.opt) {
+      box.innerHTML = '<p class="empty">Aylık veri yok. <code>python tools/06_seasonal.py</code> çalıştır.</p>';
+      el("calNote").textContent = "";
+      return;
+    }
+    box.innerHTML = MONTHS.map(function (m, i) {
+      const g = s.fixed[i] ? ((s.opt_poa[i] - s.fixed[i]) / s.fixed[i]) * 100 : 0;
+      return '<div class="mcard"><div class="m">' + m + '</div><div class="t">' + s.opt[i] + '°</div><div class="g">' +
+             (g > 0 ? "+" : "") + nf1.format(g) + "%</div></div>";
+    }).join("");
+    const sumF = s.fixed.reduce(function (a, b) { return a + b; }, 0);
+    const sumO = s.opt_poa.reduce(function (a, b) { return a + b; }, 0);
+    const sumS = s.seasonal.reduce(function (a, b) { return a + b; }, 0);
+    el("calNote").textContent = "(" + p.tilt_opt + "° sabite göre aylık kazanç)";
+    el("calendarNote").innerHTML =
+      "Her ayın en iyi eğimi altın sayı; küçük yeşil sayı o ayın sabit eğime göre kazancı. " +
+      "Her ay elle ayar yaparsan yıllık üst sınır <b>" + pct((sumO / sumF - 1) * 100) + "</b>; " +
+      "gerçekçi seçenek yılda iki kez ayar: yaz " + p.systems.seasonal.tilt_summer + "°, kış " +
+      p.systems.seasonal.tilt_winter + "° → <b>" + pct((sumS / sumF - 1) * 100) + "</b>. " +
+      "Bu yüzden mevsimlik ayar motorlu tracker kazancının yerini tutmaz.";
+  }
+
+  function renderHourly(p) {
+    const chips = el("monthChips");
+    if (!p.profile || p.profile.length < 864) { chips.innerHTML = ""; el("chartHourly").innerHTML = '<p class="empty">Saatlik veri yok.</p>'; return; }
+    chips.innerHTML = MONTHS.map(function (m, i) {
+      return '<button class="chip' + (i + 1 === state.month ? " on" : "") + '" data-month="' + (i + 1) + '">' + m + "</button>";
+    }).join("");
+    const base = (state.month - 1) * 72;
+    const ghi = [], dni = [], dhi = [];
+    for (let h = 0; h < 24; h++) {
+      ghi.push(p.profile[base + h * 3]);
+      dni.push(p.profile[base + h * 3 + 1]);
+      dhi.push(p.profile[base + h * 3 + 2]);
+    }
+    el("chartHourly").innerHTML = chartSVG({
+      height: 240,
+      labels: ghi.map(function (v, h) { return String(h).padStart(2, "0"); }),
+      series: [
+        { name: "GHI (gelen)", color: C.sun, values: ghi },
+        { name: "DNI (direkt)", color: C.sky, values: dni },
+        { name: "DHI (difüz)", color: C.violet, values: dhi }
+      ],
+      unit: "W/m²", label: p.name + " " + MONTHS_LONG[state.month - 1] + " saatlik ışınım"
+    });
+  }
+
+  /* ------------------------------------------------------------ doğrulama */
+  function renderValidation() {
+    const rows = (DATA.validation.rows || []).slice();
+    const v = DATA.validation;
+    el("chartHist").innerHTML = histSVG(rows);
+
+    el("valSummary").innerHTML = [
+      ["İl sayısı", v.n],
+      ["Ortalama eğim sapması", num(v.tilt_abs_mean, 2) + "°"],
+      ["±2° içinde", v.tilt_exact_within_2deg + " / " + v.n],
+      ["Ortalama POA hatası", "%" + num(v.poa_abs_mean_pct)],
+      ["Medyan POA hatası", "%" + num(v.poa_abs_median_pct)],
+      ["±%5 içinde", v.poa_within_5pct + " / " + v.n]
+    ].map(function (r) { return "<tr><td>" + r[0] + '</td><td class="mut">' + r[1] + "</td></tr>"; }).join("");
+
+    const cols = [
+      { k: "name", t: "İl" },
+      { k: "our_tilt", t: "Model eğim" },
+      { k: "pvgis_tilt", t: "PVGIS eğim" },
+      { k: "tilt_diff", t: "Fark" },
+      { k: "our_poa", t: "Model POA" },
+      { k: "pvgis_poa", t: "PVGIS POA" },
+      { k: "poa_diff_pct", t: "POA sapması" }
+    ];
+    el("valTable").querySelector("thead").innerHTML = "<tr>" + cols.map(function (c) {
+      const arrow = state.vSort.key === c.k ? (state.vSort.dir > 0 ? " ▲" : " ▼") : "";
+      return '<th class="sortable" data-key="' + c.k + '">' + c.t + arrow + "</th>";
+    }).join("") + "</tr>";
+
+    const sorted = rows.slice().sort(function (a, b) {
+      const k = state.vSort.key;
+      const av = k === "abs" ? Math.abs(a.poa_diff_pct) : a[k];
+      const bv = k === "abs" ? Math.abs(b.poa_diff_pct) : b[k];
+      if (typeof av === "string") return av.localeCompare(bv, "tr") * state.vSort.dir;
+      return (av - bv) * state.vSort.dir;
+    });
+    const badNames = {};
+    rows.slice().sort(function (a, b) { return Math.abs(b.poa_diff_pct) - Math.abs(a.poa_diff_pct); })
+      .slice(0, 5).forEach(function (r) { badNames[r.name] = true; });
+
+    el("valTable").querySelector("tbody").innerHTML = sorted.map(function (r) {
+      const p = byName[r.name] || {};
+      return '<tr class="' + (badNames[r.name] ? "bad" : "") + '">' +
+        '<td><button class="prov" style="padding:3px 8px;border-radius:8px;font-size:13px" data-name="' + r.name + '">' + r.name + "</button></td>" +
+        "<td>" + r.our_tilt + "°</td><td>" + r.pvgis_tilt + "°</td>" +
+        '<td class="' + (Math.abs(r.tilt_diff) > 2 ? "neg" : "") + '">' + (r.tilt_diff > 0 ? "+" : "") + r.tilt_diff + "°</td>" +
+        "<td>" + nf.format(Math.round(r.our_poa)) + "</td><td>" + nf.format(Math.round(r.pvgis_poa)) + "</td>" +
+        '<td class="' + (Math.abs(r.poa_diff_pct) > 5 ? "neg" : "pos") + '">' + pct(r.poa_diff_pct) + "</td></tr>";
+    }).join("");
+
+    el("valNote").innerHTML = "Kırmızı satırlar en büyük 5 sapma. Bu iller çoğunlukla dağlık veya deniz kenarı: PVGIS arazi ufuk gölgelenmesini hesaba katıyor, bizim model katmıyor. " +
+      "Bu bir hata değil, beyan edilen sınırdır. Model her yerde aynı yönde sapmıyor, bu yüzden sabit bir düzeltme katsayısı uygulanmadı.";
+    el("srcValidation").innerHTML =
+      "<p><b>Yöntem:</b> NASA POWER 2023 saatlik GHI/DNI/DHI → NOAA güneş konumu → Hay-Davies POA. Her il için 0–90° eğim taranır, en yüksek yıllık POA seçilir. Aynı il için PVGIS-SARAH2 sonucu ile karşılaştırılır. Kod: <code>tools/02_validate.py</code>, <code>tools/03_process.py</code>.</p>" +
+      "<p><b>Neden PVGIS?</b> Hiç kullanmadığımız bağımsız uydu verisi. Kendi verimizle kendimizi test etmiş olmuyoruz.</p>" +
+      "<p><b>Bilinen hata düzeltmeleri:</b> (1) NASA etiketi LST (UTC+2) — -1,5 saat kaydırma yapıldı; yapılmasa eğim 20°+ sapıyordu. (2) Hay-Davies difüz teriminde anizotropi indeksi yanlıştı, tracker verimi 4.000 kWh/m² gibi fiziksel olmayan değer veriyordu — sınırlandırıldı (R_b ≤ 3,5).</p>";
+  }
+
+  function histSVG(rows) {
+    if (!rows.length) return "";
+    // sabit kova genişliği: -12…+12 arası 3'er, uçlar taşma kovası
+    const vals = rows.map(function (r) { return r.poa_diff_pct; });
+    const nb = 10;
+    const labels = ["≤-12", "-12", "-9", "-6", "-3", "0", "3", "6", "9", "≥12"];
+    const counts = new Array(nb).fill(0);
+    vals.forEach(function (v) {
+      if (v < -12) counts[0]++;
+      else if (v >= 12) counts[nb - 1]++;
+      else counts[1 + Math.floor((v + 12) / 3)]++;
+    });
+    const W = 520, H = 250, padL = 34, padR = 10, padT = 16, padB = 44;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const top = niceCeil(Math.max.apply(null, counts) * 1.1);
+    const step = iw / nb;
+    let g = "";
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + ih - (ih * i / 4);
+      g += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '" stroke="' + C.grid + '"/>';
+      g += '<text x="' + (padL - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="' + C.muted + '">' + Math.round(top * i / 4) + "</text>";
+    }
+    counts.forEach(function (c, i) {
+      const center = i === 0 ? -14 : i === nb - 1 ? 14 : -12 + 3 * (i - 1) + 1.5;
+      const col = Math.abs(center) <= 5 ? "#34d399" : Math.abs(center) <= 10 ? "#fbbf24" : "#f87171";
+      const h = (c / top) * ih;
+      const x = padL + step * i + 3;
+      g += '<rect x="' + x.toFixed(1) + '" y="' + (padT + ih - h).toFixed(1) + '" width="' + (step - 6).toFixed(1) +
+           '" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '"><title>' + labels[i] + "% kovası: " + c + " il</title></rect>";
+      g += '<text x="' + (x + (step - 6) / 2) + '" y="' + (H - 26) + '" text-anchor="middle" font-size="9" fill="' + C.muted + '">' + labels[i] + "</text>";
+    });
+    g += '<text x="' + (W / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="' + C.muted + '">POA sapması: model − PVGIS (%)</text>';
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="POA sapma dağılımı">' + g + "</svg>" +
+      '<div class="legend"><span><i style="background:#34d399"></i>±%5 içinde</span><span><i style="background:#fbbf24"></i>±%10 içinde</span><span><i style="background:#f87171"></i>%10 üstü</span></div>';
+  }
+
+  /* ------------------------------------------------------- para ve CO2 */
   function renderCalc() {
     const p = byName[state.selected];
-    const kwp = state.kwp, price = state.price, pr = state.pr;
     const sys = p.systems;
+    const pr = state.pr, price = state.price, kwp = state.kwp, motor = state.motor;
+    const base = sys.fixed.poa * kwp * pr;
+
     const types = [
       { n: "Sabit", key: "fixed" },
       { n: "Mevsimlik", key: "seasonal" },
@@ -414,64 +731,187 @@ const DATA = __APP_DATA__;
       { n: "Dikey eksen", key: "vertical_axis" },
       { n: "Çift eksen", key: "dual_axis" }
     ];
-    const base = sys.fixed.poa * kwp * pr;
     const rows = types.map(function (t) {
       const kwh = sys[t.key].poa * kwp * pr;
-      return { n: t.n, kwh: kwh, tl: kwh * price, extra: kwh - base };
+      const extraKwh = kwh - base;
+      const extraTL = extraKwh * price;
+      const isMotor = t.key === "single_axis" || t.key === "vertical_axis" || t.key === "dual_axis";
+      const payback = isMotor && motor > 0 ? (extraTL > 0 ? (motor * kwp) / extraTL : null) : null;
+      return { n: t.n, kwh: kwh, tl: kwh * price, extraTL: extraTL, payback: payback, motor: isMotor };
     });
-    const best = rows[2];
 
-    document.getElementById("calcOut").innerHTML =
-      '<p class="hint" style="margin-bottom:10px">Seçili il: <b style="color:var(--sun)">' + p.name + "</b> · " +
-      num(kwp) + " kWp · " + num(price) + " TL/kWh · PR " + num2(pr) + "</p>" +
-      '<div class="table-wrap"><table><thead><tr><th>Montaj</th><th>Yıllık kWh</th><th>Yıllık TL</th><th>Sabite göre ek TL</th></tr></thead><tbody>' +
-      rows.map(function (r) {
-        return "<tr><td>" + r.n + "</td><td>" + nf.format(Math.round(r.kwh)) + "</td><td>" + nf.format(Math.round(r.tl)) +
-               '</td><td class="' + (r.extra > 0 ? "pos" : "") + '">' + (r.extra > 0 ? "+" : "") +
-               nf.format(Math.round(r.extra)) + "</td></tr>";
-      }).join("") + "</tbody></table></div>" +
-      '<p class="note">Tek eksen bu ilde sabit sisteme göre yılda ~' + nf.format(Math.round(best.extra)) +
-      " kWh (~" + nf.format(Math.round(best.tl - rows[0].tl)) + " TL) fazla üretir. Karar: bu fark motor+panel farkını kaç yılda kapatıyor?</p>";
+    el("calcTable").innerHTML = rows.map(function (r) {
+      return "<tr><td>" + r.n + "</td><td>" + spy(nf.format(Math.round(r.kwh))) + "</td><td>" + nf.format(Math.round(r.tl)) +
+             '</td><td class="' + (r.extraTL > 0 ? "pos" : "") + '">' + (r.extraTL > 0 ? "+" : "") + nf.format(Math.round(r.extraTL)) +
+             '</td><td class="' + (r.payback === null ? "mut" : "") + '">' +
+             (r.motor ? (r.payback === null ? "—" : nf1.format(r.payback) + " yıl") : "—") + "</td></tr>";
+    }).join("");
+
+    const single = rows[2];
+    const annual = single.kwh;
+    const co2t = (annual * state.co2) / 1000;
+    el("co2Head").textContent = "Karbon ve özet (" + p.name + ")";
+    el("co2Facts").innerHTML = [
+      { k: "Yıllık üretim (tek eksen)", v: nf.format(Math.round(annual)) + " kWh" },
+      { k: "Yıllık gelir", v: nf.format(Math.round(single.tl)) + " TL" },
+      { k: "Önlenen CO₂", v: nf2.format(co2t) + " t/yıl" },
+      { k: "Sabite göre fazla", v: "+" + nf.format(Math.round(single.extraTL)) + " TL/yıl" }
+    ].map(function (f) {
+      return '<div class="fact"><div class="k">' + f.k + '</div><div class="v">' + f.v + "</div></div>";
+    }).join("");
+    el("calcNote").innerHTML = single.payback === null
+      ? "Motor ek maliyeti girilmedi, geri ödeme hesaplanmadı."
+      : "Tek eksen: motor ek maliyeti " + nf.format(motor) + " TL/kWp, yılda " + nf.format(Math.round(single.extraTL)) +
+        " TL fazla gelir → <b>" + nf1.format(single.payback) + " yılda</b> motor farkını kapatır. " +
+        "Motorlu sistemin panel + bakım maliyeti de arttığı için gerçek geri ödeme bundan uzundur.";
+
+    el("srcCalc").innerHTML =
+      "<p><b>Formüller:</b> <code>kWh = POA × kWp × PR</code> · <code>TL = kWh × fiyat</code> · " +
+      "<code>geri ödeme (yıl) = (motor TL/kWp × kWp) / (yıllık fazla TL)</code> · <code>CO₂ (t) = kWh × emisyon / 1000</code>.</p>" +
+      "<p><b>Değiştirilebilir varsayımlar:</b> PR, elektrik fiyatı, motor ek maliyeti, emisyon faktörü. Bunlar veri değil, kullanıcı varsayımıdır.</p>" +
+      "<p><b>Model girdileri (sabit):</b> zemin albedo <code>0,20</code> (çimen/beton ortalaması), difüz model Hay-Davies, R_b sınırı <code>3,5</code>. Bunları değiştirmek için <code>tools/03_process.py</code> yeniden çalıştırılır.</p>" +
+      "<p><b>Not:</b> veri setindeki TL/MWh toptan piyasa fiyatıdır (PTF); ev abonesinin ödediği fiyat değildir. Emisyon faktörü (~0,44 kgCO₂e/kWh) doğrulanmalıdır (Ember/TEİAŞ).</p>";
   }
-  function num2(v) { return nf2.format(v); }
 
-  /* ---------- olaylar ---------- */
-  document.getElementById("search").addEventListener("input", function (e) {
-    state.q = e.target.value.trim();
-    renderGrid();
-  });
-  document.getElementById("provGrid").addEventListener("click", function (e) {
+  /* ---------------------------------------------------------- senaryolar */
+  const KEY = "ges_pusula_senaryo_v1";
+  function readScen() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  }
+  function writeScen(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* dosya modunda sessiz geç */ }
+  }
+  function renderScen() {
+    const list = readScen();
+    const box = el("scenList");
+    if (!list.length) { box.innerHTML = '<p class="empty">Kayıtlı senaryo yok.</p>'; return; }
+    box.innerHTML = list.map(function (s, i) {
+      return '<div class="scen-row"><div><div class="nm">' + (s.name || "Adsız") + '</div><div class="meta">' +
+        s.province + " · " + num(s.kwp) + " kWp · " + num(s.price) + " TL/kWh · PR " + nf2.format(s.pr) +
+        " · motor " + nf.format(s.motor) + " TL/kWp</div></div>" +
+        '<div class="acts"><button data-load="' + i + '">Yükle</button><button data-del="' + i + '">Sil</button></div></div>';
+    }).join("");
+  }
+  function loadScen(s) {
+    state.selected = byName[s.province] ? s.province : state.selected;
+    state.kwp = s.kwp; state.price = s.price; state.pr = s.pr;
+    state.motor = s.motor || 2000; state.co2 = s.co2 || 0.44;
+    el("inKwp").value = state.kwp; el("inPrice").value = state.price; el("inPr").value = state.pr;
+    el("inMotor").value = state.motor; el("inCo2").value = state.co2;
+    renderGrid(); renderDetail(); renderCalc();
+    el("detay").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* --------------------------------------------------------------- CSV */
+  function exportCsv() {
+    const head = ["plaka","il","enlem","boylam","ghi_kwh_m2","dni_kwh_m2","t2m_C","egim_opt_deg",
+      "pvgis_egim_deg","pvgis_kwh_kwp","poa_sabit","poa_mevsimlik","poa_tek_eksen","poa_dikey_eksen",
+      "poa_cift_eksen","tek_eksen_kazanc_pct","cift_eksen_kazanc_pct","riskli"];
+    const lines = [head.join(";")];
+    provs.forEach(function (p) {
+      const row = [p.plate, p.name, num(p.lat, 2), num(p.lon, 2), Math.round(p.ghi_y), Math.round(p.dni_y),
+        num(p.t2m_mean), p.tilt_opt, p.pvgis_tilt, Math.round(p.pvgis_ey_kwh_kwp),
+        Math.round(p.systems.fixed.poa), Math.round(p.systems.seasonal.poa),
+        Math.round(p.systems.single_axis.poa), Math.round(p.systems.vertical_axis.poa),
+        Math.round(p.systems.dual_axis.poa), num(gain(p, "single_axis")), num(gain(p, "dual_axis")),
+        isRisk(p) ? "evet" : "hayir"];
+      lines.push(row.join(";"));
+    });
+    const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ges_81_il.csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  /* ------------------------------------------------------------- olaylar */
+  el("search").addEventListener("input", function (e) { state.q = e.target.value.trim(); renderGrid(); });
+  el("riskOnly").addEventListener("change", function (e) { state.risk = e.target.checked; renderGrid(); });
+  el("provGrid").addEventListener("click", function (e) {
     const btn = e.target.closest(".prov");
     if (!btn) return;
-    state.selected = btn.getAttribute("data-name");
-    renderGrid();
-    renderDetail();
-    document.getElementById("detailCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    select(btn.getAttribute("data-name"));
   });
-  document.getElementById("closeDetail").addEventListener("click", function () {
-    document.getElementById("detailCard").hidden = true;
+  el("mapBox").addEventListener("click", function (e) {
+    const g = e.target.closest(".bub");
+    if (!g) return;
+    select(g.getAttribute("data-name"));
+  });
+  el("monthChips").addEventListener("click", function (e) {
+    const b = e.target.closest(".chip");
+    if (!b) return;
+    state.month = parseInt(b.getAttribute("data-month"), 10);
+    renderHourly(byName[state.selected]);
+  });
+  el("valTable").querySelector("thead").addEventListener("click", function (e) {
+    const th = e.target.closest("th.sortable");
+    if (!th) return;
+    const k = th.getAttribute("data-key");
+    state.vSort = { key: k, dir: state.vSort.key === k ? -state.vSort.dir : (k === "name" ? 1 : -1) };
+    renderValidation();
+  });
+  el("valTable").querySelector("tbody").addEventListener("click", function (e) {
+    const b = e.target.closest("button.prov");
+    if (!b) return;
+    select(b.getAttribute("data-name"));
+  });
+  el("closeDetail").addEventListener("click", function () { el("detay").hidden = true; });
+  el("btnCsv").addEventListener("click", exportCsv);
+  el("btnPrint").addEventListener("click", function () { window.print(); });
+  el("btnSaveScen").addEventListener("click", function () {
+    const name = el("scenName").value.trim() || (byName[state.selected].name + " " + num(state.kwp) + " kWp");
+    const list = readScen();
+    list.unshift({ name: name, province: state.selected, kwp: state.kwp, price: state.price,
+      pr: state.pr, motor: state.motor, co2: state.co2, ts: Date.now() });
+    writeScen(list.slice(0, 12));
+    el("scenName").value = "";
+    renderScen();
+  });
+  el("scenList").addEventListener("click", function (e) {
+    const load = e.target.closest("[data-load]");
+    const del = e.target.closest("[data-del]");
+    const list = readScen();
+    if (load) loadScen(list[parseInt(load.getAttribute("data-load"), 10)]);
+    if (del) { list.splice(parseInt(del.getAttribute("data-del"), 10), 1); writeScen(list); renderScen(); }
   });
   function bindNum(id, key, min, max) {
-    const el = document.getElementById(id);
-    el.addEventListener("input", function () {
-      let v = parseFloat(el.value);
+    const node = el(id);
+    node.addEventListener("input", function () {
+      let v = parseFloat(node.value);
       if (isNaN(v)) return;
       if (min !== undefined && v < min) v = min;
       if (max !== undefined && v > max) v = max;
       state[key] = v;
+      if (key === "pr") renderDetail();
       renderCalc();
     });
   }
   bindNum("inKwp", "kwp", 0.1);
   bindNum("inPrice", "price", 0);
   bindNum("inPr", "pr", 0.3, 1);
+  bindNum("inMotor", "motor", 0);
+  bindNum("inCo2", "co2", 0);
 
-  /* ---------- başlat ---------- */
+  function select(name) {
+    if (!byName[name]) return;
+    state.selected = name;
+    state.month = state.month || 6;
+    renderGrid();
+    renderDetail();
+    renderCalc();
+    el("detay").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ----------------------------------------------------------- başlat */
   renderKpis();
   renderNational();
+  renderMap();
   renderGrid();
   renderDetail();
+  renderValidation();
   renderCalc();
+  renderScen();
 })();
 </script>
 </body>
